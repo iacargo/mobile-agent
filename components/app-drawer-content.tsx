@@ -1,11 +1,11 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { Platform, Pressable, StyleSheet, View } from "react-native";
 import {
   DrawerContentComponentProps,
   DrawerContentScrollView,
   DrawerItemList,
 } from "@react-navigation/drawer";
 import { useRouter } from "expo-router";
-import { Avatar, Button, Text, useTheme } from "react-native-paper";
+import { Avatar, Divider, Icon, Text, useTheme } from "react-native-paper";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { logout } from "@/store/slices/auth-slice";
@@ -32,54 +32,62 @@ export function AppDrawerContent(props: DrawerContentComponentProps) {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
       <View
         style={[
-          styles.banner,
+          styles.header,
           { backgroundColor: theme.colors.primary, paddingTop: insets.top + 16 },
         ]}
+      />
+      <Pressable
+        style={[
+          styles.profileCard,
+          {
+            backgroundColor: theme.colors.surface,
+            shadowColor: theme.colors.shadow,
+          },
+        ]}
+        onPress={goToProfile}
       >
-        <Pressable style={styles.profileRow} onPress={goToProfile}>
-          {avatarUrl ? (
-            <Avatar.Image size={48} source={{ uri: avatarUrl }} />
-          ) : (
-            <Avatar.Text size={48} label={getInitials(name)} />
-          )}
-          <View style={styles.profileText}>
-            <Text variant="titleMedium" style={styles.name}>
-              {name}
-            </Text>
-            <Text
-              variant="bodySmall"
-              style={{ color: theme.colors.onPrimary, opacity: 0.8 }}
-            >
-              {cid}
-            </Text>
-          </View>
+        {avatarUrl ? (
+          <Avatar.Image size={56} source={{ uri: avatarUrl }} />
+        ) : (
+          <Avatar.Text
+            size={56}
+            label={getInitials(name)}
+            style={{ backgroundColor: theme.colors.primaryContainer }}
+            labelStyle={{ color: theme.colors.onPrimaryContainer }}
+          />
+        )}
+        <View style={styles.profileText}>
+          <Text style={styles.name}>{name}</Text>
           <Text
-            variant="titleLarge"
-            style={{ color: theme.colors.onPrimary }}
+            variant="bodySmall"
+            style={{ color: theme.colors.onSurfaceVariant }}
           >
-            {">"}
+            {cid}
           </Text>
-        </Pressable>
-      </View>
-      <DrawerContentScrollView {...props}>
+        </View>
+        <Icon source="chevron-right" size={22} color={theme.colors.onSurfaceVariant} />
+      </Pressable>
+
+      <DrawerContentScrollView
+        {...props}
+        contentContainerStyle={styles.scrollContent}
+      >
         <DrawerItemList {...props} />
       </DrawerContentScrollView>
-      <View
-        style={[styles.footer, { paddingBottom: insets.bottom + 8 }]}
+
+      <Divider />
+      <Pressable
+        style={[styles.logoutRow, { paddingBottom: insets.bottom + 12 }]}
+        onPress={() => dispatch(logout())}
       >
-        <Button
-          icon="logout"
-          mode="text"
-          textColor={theme.colors.error}
-          contentStyle={styles.logoutButtonContent}
-          onPress={() => dispatch(logout())}
-        >
+        <Icon source="logout" size={22} color={theme.colors.error} />
+        <Text style={[styles.logoutLabel, { color: theme.colors.error }]}>
           Déconnexion
-        </Button>
-      </View>
+        </Text>
+      </Pressable>
     </View>
   );
 }
@@ -88,13 +96,20 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  banner: {
-    paddingBottom: 16,
-    paddingHorizontal: 16,
+  header: {
+    height: 96,
   },
-  profileRow: {
+  profileCard: {
     alignItems: "center",
+    borderRadius: 20,
+    elevation: 4,
     flexDirection: "row",
+    marginHorizontal: 16,
+    marginTop: -40,
+    padding: 16,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: Platform.OS === "ios" ? 0.15 : 0,
+    shadowRadius: 8,
   },
   profileText: {
     flex: 1,
@@ -102,13 +117,21 @@ const styles = StyleSheet.create({
   },
   name: {
     color: "#000000",
+    fontSize: 16,
     fontWeight: "bold",
   },
-  footer: {
-    paddingHorizontal: 8,
-    paddingTop: 8,
+  scrollContent: {
+    paddingTop: 16,
   },
-  logoutButtonContent: {
-    justifyContent: "flex-start",
+  logoutRow: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: 12,
+    paddingHorizontal: 24,
+    paddingTop: 16,
+  },
+  logoutLabel: {
+    fontSize: 15,
+    fontWeight: "600",
   },
 });

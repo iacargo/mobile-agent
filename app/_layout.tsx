@@ -1,3 +1,4 @@
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Drawer } from "expo-router/drawer";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useColorScheme } from "react-native";
@@ -22,10 +23,28 @@ export default function RootLayout() {
             <Drawer
               screenOptions={{
                 drawerStyle: { width: drawerWidth },
+                drawerType: "front",
+                drawerActiveTintColor: paperTheme.colors.primary,
+                drawerInactiveTintColor: paperTheme.colors.onSurfaceVariant,
+                drawerActiveBackgroundColor: paperTheme.colors.primaryContainer,
+                drawerItemStyle: { borderRadius: 12, marginHorizontal: 8 },
+                drawerLabelStyle: { fontWeight: "600" },
               }}
               drawerContent={(props) => <AppDrawerContent {...props} />}
             >
-              <Drawer.Screen name="index" options={{ title: "Accueil" }} />
+              <Drawer.Screen
+                name="index"
+                options={{
+                  title: "Accueil",
+                  drawerIcon: ({ color, size }) => (
+                    <MaterialCommunityIcons
+                      name="home-variant-outline"
+                      color={color}
+                      size={size}
+                    />
+                  ),
+                }}
+              />
               <Drawer.Screen
                 name="profile"
                 options={{
