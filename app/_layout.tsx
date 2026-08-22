@@ -46,6 +46,33 @@ export default function RootLayout() {
                 }}
               />
               <Drawer.Screen
+                name="mes-ventes"
+                options={{
+                  title: "Mes ventes",
+                  drawerIcon: ({ color, size }) => (
+                    <MaterialCommunityIcons name="chart-line" color={color} size={size} />
+                  ),
+                }}
+              />
+              <Drawer.Screen
+                name="mes-creances"
+                options={{
+                  title: "Mes créances",
+                  drawerIcon: ({ color, size }) => (
+                    <MaterialCommunityIcons name="cash-multiple" color={color} size={size} />
+                  ),
+                }}
+              />
+              <Drawer.Screen
+                name="groupage"
+                options={{
+                  title: "Groupage",
+                  drawerIcon: ({ color, size }) => (
+                    <MaterialCommunityIcons name="archive-outline" color={color} size={size} />
+                  ),
+                }}
+              />
+              <Drawer.Screen
                 name="profile"
                 options={{
                   title: "Profil",
