@@ -23,9 +23,16 @@ export function GroupageRow({ groupage }: { groupage: Groupage }) {
           <Text style={styles.rowTitle}>{groupage.code}</Text>
           <Text style={styles.rowSubtitle}>{groupage.containerNumber}</Text>
         </View>
-        <View style={styles.daysBadge}>
-          <Text style={styles.daysBadgeLabel}>{groupage.daysUntilArrival} j</Text>
-        </View>
+        {groupage.isStopped ? (
+          <View style={styles.stoppedBadge}>
+            <MaterialCommunityIcons name="pause-circle-outline" size={14} color="#B54708" />
+            <Text style={styles.stoppedBadgeLabel}>À l&apos;arrêt</Text>
+          </View>
+        ) : (
+          <View style={styles.daysBadge}>
+            <Text style={styles.daysBadgeLabel}>{groupage.daysUntilArrival} j</Text>
+          </View>
+        )}
         <MaterialCommunityIcons
           name={expanded ? "chevron-up" : "chevron-down"}
           size={20}
@@ -39,10 +46,21 @@ export function GroupageRow({ groupage }: { groupage: Groupage }) {
           {timelineSteps.map((step, index) => {
             const status = stepStatus(index, groupage.currentStep);
             const isLast = index === timelineSteps.length - 1;
-            const circleColor =
-              status === "upcoming" ? "#F2F4F7" : status === "current" ? "#E6F4F2" : "#0F6B64";
-            const iconColor =
-              status === "done" ? "#FFFFFF" : status === "current" ? "#0F6B64" : "#98A2B3";
+            const isStoppedHere = status === "current" && groupage.isStopped;
+            const circleColor = isStoppedHere
+              ? "#FFF6E5"
+              : status === "upcoming"
+                ? "#F2F4F7"
+                : status === "current"
+                  ? "#E6F4F2"
+                  : "#0F6B64";
+            const iconColor = isStoppedHere
+              ? "#B54708"
+              : status === "done"
+                ? "#FFFFFF"
+                : status === "current"
+                  ? "#0F6B64"
+                  : "#98A2B3";
             const labelColor = status === "upcoming" ? "#98A2B3" : "#101828";
 
             return (
@@ -53,9 +71,14 @@ export function GroupageRow({ groupage }: { groupage: Groupage }) {
                       styles.timelineDot,
                       { backgroundColor: circleColor },
                       status === "current" && styles.timelineDotCurrent,
+                      isStoppedHere && styles.timelineDotStopped,
                     ]}
                   >
-                    <MaterialCommunityIcons name={step.icon as never} size={14} color={iconColor} />
+                    <MaterialCommunityIcons
+                      name={isStoppedHere ? "pause-circle-outline" : (step.icon as never)}
+                      size={14}
+                      color={iconColor}
+                    />
                   </View>
                   {!isLast && (
                     <View
@@ -123,6 +146,20 @@ const styles = StyleSheet.create({
     fontSize: 12.5,
     fontWeight: "700",
   },
+  stoppedBadge: {
+    alignItems: "center",
+    backgroundColor: "#FFF6E5",
+    borderRadius: 999,
+    flexDirection: "row",
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  stoppedBadgeLabel: {
+    color: "#B54708",
+    fontSize: 12.5,
+    fontWeight: "700",
+  },
   chevron: {
     marginLeft: 2,
   },
@@ -149,6 +186,9 @@ const styles = StyleSheet.create({
   timelineDotCurrent: {
     borderColor: "#0F6B64",
     borderWidth: 2,
+  },
+  timelineDotStopped: {
+    borderColor: "#B54708",
   },
   timelineLine: {
     marginVertical: 2,
