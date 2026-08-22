@@ -1,10 +1,10 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { useState } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { Button, Text, TextInput } from "react-native-paper";
+import { useMemo, useState } from "react";
+import { FlatList, Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Button, Text } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ScreenHeader } from "@/components/screen-header";
-import { Client, clients as initialClients } from "@/lib/mock-clients-data";
+import { allClients, Client, myClientIds } from "@/lib/mock-clients-data";
 
 function getInitials(name: string) {
   return name
@@ -16,26 +16,39 @@ function getInitials(name: string) {
 }
 
 export default function ClientsScreen() {
-  const [clients, setClients] = useState<Client[]>(initialClients);
-  const [formVisible, setFormVisible] = useState(false);
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [zone, setZone] = useState("");
+  const [selectedIds, setSelectedIds] = useState<string[]>(myClientIds);
+  const [pickerVisible, setPickerVisible] = useState(false);
+  const [pendingIds, setPendingIds] = useState<Set<string>>(new Set());
 
-  const resetForm = () => {
-    setName("");
-    setPhone("");
-    setZone("");
+  const myClients = useMemo(
+    () => allClients.filter((client) => selectedIds.includes(client.id)),
+    [selectedIds]
+  );
+  const availableClients = useMemo(
+    () => allClients.filter((client) => !selectedIds.includes(client.id)),
+    [selectedIds]
+  );
+
+  const openPicker = () => {
+    setPendingIds(new Set());
+    setPickerVisible(true);
   };
 
-  const handleAdd = () => {
-    if (!name.trim()) return;
-    setClients((current) => [
-      { id: String(Date.now()), name: name.trim(), phone: phone.trim(), zone: zone.trim() },
-      ...current,
-    ]);
-    resetForm();
-    setFormVisible(false);
+  const togglePending = (id: string) => {
+    setPendingIds((current) => {
+      const next = new Set(current);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      return next;
+    });
+  };
+
+  const confirmSelection = () => {
+    setSelectedIds((current) => [...current, ...pendingIds]);
+    setPickerVisible(false);
   };
 
   return (
@@ -43,7 +56,7 @@ export default function ClientsScreen() {
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.header}>
           <ScreenHeader title="Clients" />
-          <Pressable style={styles.addButton} onPress={() => setFormVisible(true)}>
+          <Pressable style={styles.addButton} onPress={openPicker}>
             <MaterialCommunityIcons name="plus" size={16} color="#FFFFFF" />
             <Text style={styles.addButtonLabel}>Ajouter</Text>
           </Pressable>
@@ -51,10 +64,10 @@ export default function ClientsScreen() {
 
         <View style={styles.section}>
           <View style={styles.listCard}>
-            {clients.map((client, index) => (
+            {myClients.map((client, index) => (
               <View
                 key={client.id}
-                style={[styles.listRow, index < clients.length - 1 && styles.listRowDivider]}
+                style={[styles.listRow, index < myClients.length - 1 && styles.listRowDivider]}
               >
                 <View style={styles.rowAvatar}>
                   <Text style={styles.rowAvatarLabel}>{getInitials(client.name)}</Text>
@@ -62,8 +75,7 @@ export default function ClientsScreen() {
                 <View style={styles.rowText}>
                   <Text style={styles.rowTitle}>{client.name}</Text>
                   <Text style={styles.rowSubtitle}>
-                    {client.zone}
-                    {client.phone ? ` · ${client.phone}` : ""}
+                    {client.zone} · {client.phone}
                   </Text>
                 </View>
               </View>
@@ -73,38 +85,62 @@ export default function ClientsScreen() {
       </ScrollView>
 
       <Modal
-        visible={formVisible}
+        visible={pickerVisible}
         animationType="slide"
         transparent
-        onRequestClose={() => setFormVisible(false)}
+        onRequestClose={() => setPickerVisible(false)}
       >
-        <Pressable style={styles.modalBackdrop} onPress={() => setFormVisible(false)}>
+        <Pressable style={styles.modalBackdrop} onPress={() => setPickerVisible(false)}>
           <Pressable style={styles.modalSheet} onPress={() => {}}>
-            <Text style={styles.modalTitle}>Nouveau client</Text>
-            <TextInput
-              mode="outlined"
-              label="Nom"
-              value={name}
-              onChangeText={setName}
-              style={styles.input}
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Sélectionner des clients</Text>
+              <Pressable onPress={() => setPickerVisible(false)}>
+                <MaterialCommunityIcons name="close" size={22} color="#667085" />
+              </Pressable>
+            </View>
+            <FlatList
+              data={availableClients}
+              style={styles.modalList}
+              contentContainerStyle={styles.modalListContent}
+              keyExtractor={(client) => client.id}
+              ListEmptyComponent={
+                <Text style={styles.emptyLabel}>Tous les clients de l&apos;annuaire sont déjà dans votre liste.</Text>
+              }
+              renderItem={({ item, index }: { item: Client; index: number }) => {
+                const selected = pendingIds.has(item.id);
+                return (
+                  <Pressable
+                    style={[
+                      styles.pickerRow,
+                      index < availableClients.length - 1 && styles.listRowDivider,
+                    ]}
+                    onPress={() => togglePending(item.id)}
+                  >
+                    <View style={styles.rowAvatar}>
+                      <Text style={styles.rowAvatarLabel}>{getInitials(item.name)}</Text>
+                    </View>
+                    <View style={styles.rowText}>
+                      <Text style={styles.rowTitle}>{item.name}</Text>
+                      <Text style={styles.rowSubtitle}>
+                        {item.zone} · {item.phone}
+                      </Text>
+                    </View>
+                    <MaterialCommunityIcons
+                      name={selected ? "checkbox-marked-circle" : "checkbox-blank-circle-outline"}
+                      size={22}
+                      color={selected ? "#0F6B64" : "#98A2B3"}
+                    />
+                  </Pressable>
+                );
+              }}
             />
-            <TextInput
-              mode="outlined"
-              label="Téléphone"
-              value={phone}
-              onChangeText={setPhone}
-              keyboardType="phone-pad"
-              style={styles.input}
-            />
-            <TextInput
-              mode="outlined"
-              label="Zone"
-              value={zone}
-              onChangeText={setZone}
-              style={styles.input}
-            />
-            <Button mode="contained" onPress={handleAdd} style={styles.submitButton}>
-              Enregistrer
+            <Button
+              mode="contained"
+              onPress={confirmSelection}
+              disabled={pendingIds.size === 0}
+              style={styles.submitButton}
+            >
+              Ajouter {pendingIds.size > 0 ? `(${pendingIds.size})` : ""}
             </Button>
           </Pressable>
         </Pressable>
@@ -198,22 +234,42 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
-    gap: 12,
-    paddingBottom: 32,
+    height: "75%",
     paddingHorizontal: 20,
     paddingTop: 20,
+  },
+  modalHeader: {
+    alignItems: "flex-start",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 12,
   },
   modalTitle: {
     color: "#101828",
     fontSize: 16,
     fontWeight: "800",
-    marginBottom: 4,
   },
-  input: {
-    backgroundColor: "#FFFFFF",
+  modalList: {
+    flex: 1,
+  },
+  modalListContent: {
+    paddingBottom: 12,
+  },
+  pickerRow: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: 12,
+    paddingVertical: 12,
+  },
+  emptyLabel: {
+    color: "#667085",
+    fontSize: 13.5,
+    paddingVertical: 24,
+    textAlign: "center",
   },
   submitButton: {
     borderRadius: 10,
+    marginBottom: 16,
     marginTop: 8,
   },
 });
