@@ -1,8 +1,8 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Modal, Pressable, StyleSheet, View } from "react-native";
 import { Text } from "react-native-paper";
-import { Groupage, timelineSteps } from "@/lib/mock-groupage-data";
+import { containerContents, Groupage, timelineSteps } from "@/lib/mock-groupage-data";
 
 function stepStatus(index: number, currentStep: number) {
   if (index < currentStep) return "done" as const;
@@ -12,17 +12,21 @@ function stepStatus(index: number, currentStep: number) {
 
 export function GroupageRow({ groupage }: { groupage: Groupage }) {
   const [expanded, setExpanded] = useState(false);
+  const [contentVisible, setContentVisible] = useState(false);
+  const items = containerContents[groupage.id] ?? [];
 
   return (
     <View>
-      <Pressable style={styles.header} onPress={() => setExpanded((value) => !value)}>
-        <View style={styles.rowIcon}>
-          <MaterialCommunityIcons name="truck-cargo-container" size={20} color="#0F6B64" />
-        </View>
-        <View style={styles.rowText}>
-          <Text style={styles.rowTitle}>{groupage.code}</Text>
-          <Text style={styles.rowSubtitle}>{groupage.containerNumber}</Text>
-        </View>
+      <View style={styles.header}>
+        <Pressable style={styles.headerMain} onPress={() => setContentVisible(true)}>
+          <View style={styles.rowIcon}>
+            <MaterialCommunityIcons name="truck-cargo-container" size={20} color="#0F6B64" />
+          </View>
+          <View style={styles.rowText}>
+            <Text style={styles.rowTitle}>{groupage.code}</Text>
+            <Text style={styles.rowSubtitle}>{groupage.containerNumber}</Text>
+          </View>
+        </Pressable>
         {groupage.isStopped ? (
           <View style={styles.stoppedBadge}>
             <MaterialCommunityIcons name="pause-circle-outline" size={14} color="#B54708" />
@@ -33,13 +37,51 @@ export function GroupageRow({ groupage }: { groupage: Groupage }) {
             <Text style={styles.daysBadgeLabel}>{groupage.daysUntilArrival} j</Text>
           </View>
         )}
-        <MaterialCommunityIcons
-          name={expanded ? "chevron-up" : "chevron-down"}
-          size={20}
-          color="#98A2B3"
-          style={styles.chevron}
-        />
-      </Pressable>
+        <Pressable
+          style={styles.chevronButton}
+          onPress={() => setExpanded((value) => !value)}
+        >
+          <MaterialCommunityIcons
+            name={expanded ? "chevron-up" : "chevron-down"}
+            size={20}
+            color="#98A2B3"
+          />
+        </Pressable>
+      </View>
+
+      <Modal
+        visible={contentVisible}
+        animationType="slide"
+        transparent
+        onRequestClose={() => setContentVisible(false)}
+      >
+        <Pressable style={styles.modalBackdrop} onPress={() => setContentVisible(false)}>
+          <Pressable style={styles.modalSheet} onPress={() => {}}>
+            <View style={styles.modalHeader}>
+              <View>
+                <Text style={styles.modalTitle}>{groupage.code}</Text>
+                <Text style={styles.modalSubtitle}>{groupage.containerNumber}</Text>
+              </View>
+              <Pressable onPress={() => setContentVisible(false)}>
+                <MaterialCommunityIcons name="close" size={22} color="#667085" />
+              </Pressable>
+            </View>
+            <Text style={styles.modalSectionTitle}>Contenu du conteneur</Text>
+            {items.map((item, index) => (
+              <View
+                key={item.id}
+                style={[styles.modalItem, index < items.length - 1 && styles.modalItemDivider]}
+              >
+                <View style={styles.rowText}>
+                  <Text style={styles.rowTitle}>{item.description}</Text>
+                  <Text style={styles.rowSubtitle}>{item.client}</Text>
+                </View>
+                <Text style={styles.modalQuantity}>x{item.quantity}</Text>
+              </View>
+            ))}
+          </Pressable>
+        </Pressable>
+      </Modal>
 
       {expanded && (
         <View style={styles.timeline}>
@@ -114,6 +156,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 13,
   },
+  headerMain: {
+    alignItems: "center",
+    flex: 1,
+    flexDirection: "row",
+    gap: 12,
+  },
   rowIcon: {
     alignItems: "center",
     backgroundColor: "#E6F4F2",
@@ -160,8 +208,58 @@ const styles = StyleSheet.create({
     fontSize: 12.5,
     fontWeight: "700",
   },
-  chevron: {
-    marginLeft: 2,
+  chevronButton: {
+    padding: 4,
+  },
+  modalBackdrop: {
+    backgroundColor: "rgba(16,24,40,0.4)",
+    flex: 1,
+    justifyContent: "flex-end",
+  },
+  modalSheet: {
+    backgroundColor: "#FFFFFF",
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    maxHeight: "70%",
+    paddingBottom: 32,
+    paddingHorizontal: 20,
+    paddingTop: 20,
+  },
+  modalHeader: {
+    alignItems: "flex-start",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 16,
+  },
+  modalTitle: {
+    color: "#101828",
+    fontSize: 16,
+    fontWeight: "800",
+  },
+  modalSubtitle: {
+    color: "#667085",
+    fontSize: 12.5,
+    marginTop: 2,
+  },
+  modalSectionTitle: {
+    color: "#101828",
+    fontSize: 13,
+    fontWeight: "700",
+    marginBottom: 8,
+  },
+  modalItem: {
+    alignItems: "center",
+    flexDirection: "row",
+    paddingVertical: 12,
+  },
+  modalItemDivider: {
+    borderBottomColor: "#EEF0F3",
+    borderBottomWidth: 1,
+  },
+  modalQuantity: {
+    color: "#0F6B64",
+    fontSize: 13.5,
+    fontWeight: "700",
   },
   timeline: {
     backgroundColor: "#FAFBFC",

@@ -25,6 +25,48 @@ export const timelineSteps: TimelineStep[] = [
   { key: "entrepot-arrivee", label: "Entrepôt", icon: "warehouse" },
 ];
 
+export interface ContainerItem {
+  id: string;
+  description: string;
+  client: string;
+  quantity: number;
+}
+
+export const containerContents: Record<string, ContainerItem[]> = {
+  "1": [
+    { id: "1", description: "Cartons de vêtements", client: "Boutique Diallo", quantity: 12 },
+    { id: "2", description: "Pièces détachées moto", client: "Sarl Traoré & Fils", quantity: 4 },
+  ],
+  "2": [
+    { id: "1", description: "Électroménager", client: "Fatoumata Sow", quantity: 6 },
+    { id: "2", description: "Sacs de riz", client: "Épicerie Koné", quantity: 30 },
+  ],
+  "3": [
+    { id: "1", description: "Matériel de construction", client: "Quincaillerie Sidibé", quantity: 18 },
+  ],
+  "4": [
+    { id: "1", description: "Chaussures", client: "Aminata Diallo", quantity: 22 },
+    { id: "2", description: "Cosmétiques", client: "Alimentation Cissé", quantity: 9 },
+  ],
+  "5": [
+    { id: "1", description: "Pièces automobiles", client: "Ibrahim Koné", quantity: 5 },
+  ],
+  "6": [
+    { id: "1", description: "Textiles", client: "Boutique Diallo", quantity: 15 },
+    { id: "2", description: "Vaisselle", client: "Sarl Traoré & Fils", quantity: 20 },
+  ],
+  "7": [
+    { id: "1", description: "Appareils électroniques", client: "Fatoumata Sow", quantity: 8 },
+  ],
+  "8": [
+    { id: "1", description: "Meubles", client: "Quincaillerie Sidibé", quantity: 3 },
+    { id: "2", description: "Sacs de ciment", client: "Épicerie Koné", quantity: 40 },
+  ],
+  "9": [
+    { id: "1", description: "Jouets", client: "Aminata Diallo", quantity: 25 },
+  ],
+};
+
 export const groupages: Groupage[] = [
   { id: "1", code: "GRP20220001", containerNumber: "MSCU 4821760", daysUntilArrival: 3, currentStep: 6 },
   { id: "2", code: "GRP20220002", containerNumber: "TCLU 9057412", daysUntilArrival: 7, currentStep: 3, isStopped: true },
