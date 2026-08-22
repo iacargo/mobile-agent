@@ -36,6 +36,13 @@ export const clientsToFollowUp: ClientDebt[] = [
   { id: "3", name: "Fatoumata Sow", zone: "Quartier Lafiabougou", amount: 340000, daysLate: 21 },
 ];
 
+export const allClientDebts: ClientDebt[] = [
+  ...clientsToFollowUp,
+  { id: "4", name: "Épicerie Koné", zone: "Hamdallaye", amount: 54000, daysLate: 2 },
+  { id: "5", name: "Alimentation Cissé", zone: "Badalabougou", amount: 128000, daysLate: 8 },
+  { id: "6", name: "Quincaillerie Sidibé", zone: "Sabalibougou", amount: 276000, daysLate: 17 },
+];
+
 export function formatAmount(amount: number) {
   return `${amount.toLocaleString("fr-FR")} F`;
 }
