@@ -10,6 +10,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { logout } from "@/store/slices/auth-slice";
 
+const HEADER_COLOR = "#0D3B7A";
+
 function getInitials(name: string) {
   return name
     .split(" ")
@@ -36,7 +38,7 @@ export function AppDrawerContent(props: DrawerContentComponentProps) {
       <View
         style={[
           styles.header,
-          { backgroundColor: theme.colors.primary, paddingTop: insets.top + 16 },
+          { backgroundColor: HEADER_COLOR, paddingTop: insets.top + 16 },
         ]}
       />
       <Pressable
