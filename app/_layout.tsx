@@ -73,6 +73,37 @@ export default function RootLayout() {
                 }}
               />
               <Drawer.Screen
+                name="trouver-colis"
+                options={{
+                  title: "Trouver un colis",
+                  drawerIcon: ({ color, size }) => (
+                    <MaterialCommunityIcons name="magnify" color={color} size={size} />
+                  ),
+                }}
+              />
+              <Drawer.Screen
+                name="clients"
+                options={{
+                  title: "Clients",
+                  drawerIcon: ({ color, size }) => (
+                    <MaterialCommunityIcons
+                      name="account-group-outline"
+                      color={color}
+                      size={size}
+                    />
+                  ),
+                }}
+              />
+              <Drawer.Screen
+                name="notifications"
+                options={{
+                  title: "Notifications",
+                  drawerIcon: ({ color, size }) => (
+                    <MaterialCommunityIcons name="bell-outline" color={color} size={size} />
+                  ),
+                }}
+              />
+              <Drawer.Screen
                 name="profile"
                 options={{
                   title: "Profil",

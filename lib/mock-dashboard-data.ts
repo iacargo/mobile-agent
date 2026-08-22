@@ -22,6 +22,14 @@ export const colisStatusLabels: Record<ColisStatus, string> = {
   retard: "Retard",
 };
 
+export const allColis: Colis[] = [
+  ...recentColis,
+  { id: "5", reference: "#COL-4712", client: "Boutique Diallo", status: "livre", time: "Il y a 3 jours" },
+  { id: "6", reference: "#COL-4688", client: "Sarl Traoré & Fils", status: "transit", time: "Il y a 4 jours" },
+  { id: "7", reference: "#COL-4650", client: "Fatoumata Sow", status: "attente", time: "Il y a 5 jours" },
+  { id: "8", reference: "#COL-4602", client: "Quincaillerie Sidibé", status: "livre", time: "Il y a 1 semaine" },
+];
+
 export interface ClientDebt {
   id: string;
   name: string;
