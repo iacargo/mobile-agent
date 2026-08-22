@@ -46,10 +46,7 @@ export function AppDrawerContent(props: DrawerContentComponentProps) {
             <Avatar.Text size={48} label={getInitials(name)} />
           )}
           <View style={styles.profileText}>
-            <Text
-              variant="titleMedium"
-              style={[styles.name, { color: theme.colors.onPrimary }]}
-            >
+            <Text variant="titleMedium" style={styles.name}>
               {name}
             </Text>
             <Text
@@ -104,6 +101,7 @@ const styles = StyleSheet.create({
     marginLeft: 12,
   },
   name: {
+    color: "#000000",
     fontWeight: "bold",
   },
   footer: {
