@@ -88,9 +88,13 @@ export default function DashboardScreen() {
             >
               <MaterialCommunityIcons name="menu" size={20} color="#344054" />
             </Pressable>
-            <View>
-              <Text style={styles.greeting}>Bonjour, {name.split(" ")[0]}</Text>
-              <Text style={styles.subGreeting}>Commercial · Zone Nord</Text>
+            <View style={styles.greetingBlock}>
+              <Text style={styles.greeting} numberOfLines={1}>
+                Bonjour, {name.split(" ")[0]}
+              </Text>
+              <Text style={styles.subGreeting} numberOfLines={1}>
+                Commercial · Zone Nord
+              </Text>
             </View>
           </View>
           <View style={styles.avatar}>
@@ -231,8 +235,10 @@ const styles = StyleSheet.create({
   },
   headerLeft: {
     alignItems: "center",
+    flex: 1,
     flexDirection: "row",
     gap: 12,
+    marginRight: 12,
   },
   menuButton: {
     alignItems: "center",
@@ -240,9 +246,13 @@ const styles = StyleSheet.create({
     borderColor: "#E4E7EC",
     borderRadius: 12,
     borderWidth: 1,
+    flexShrink: 0,
     height: 44,
     justifyContent: "center",
     width: 44,
+  },
+  greetingBlock: {
+    flexShrink: 1,
   },
   greeting: {
     color: "#101828",
@@ -258,6 +268,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "#0F6B64",
     borderRadius: 999,
+    flexShrink: 0,
     height: 44,
     justifyContent: "center",
     width: 44,
