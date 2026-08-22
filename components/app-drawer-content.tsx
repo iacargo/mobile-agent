@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { logout } from "@/store/slices/auth-slice";
 
-const HEADER_COLOR = "#0D3B7A";
+const HEADER_COLOR = "#0F6B64";
 
 function getInitials(name: string) {
   return name
@@ -96,7 +96,7 @@ export function AppDrawerContent(props: DrawerContentComponentProps) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: "#F2F5FA",
+    backgroundColor: "#F6F7F9",
     flex: 1,
   },
   header: {
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
     marginLeft: 12,
   },
   name: {
-    color: "#FFFFFF",
+    color: "#101828",
     fontSize: 16,
     fontWeight: "bold",
   },

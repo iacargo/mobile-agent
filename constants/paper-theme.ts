@@ -4,10 +4,10 @@ export const paperLightTheme = {
   ...MD3LightTheme,
   colors: {
     ...MD3LightTheme.colors,
-    primary: "#0D3B7A",
+    primary: "#0F6B64",
     onPrimary: "#FFFFFF",
-    primaryContainer: "#D3E1FF",
-    onPrimaryContainer: "#001B3D",
+    primaryContainer: "#E6F4F2",
+    onPrimaryContainer: "#0B3C38",
   },
 };
 
@@ -15,9 +15,9 @@ export const paperDarkTheme = {
   ...MD3DarkTheme,
   colors: {
     ...MD3DarkTheme.colors,
-    primary: "#AAC7FF",
-    onPrimary: "#00234E",
-    primaryContainer: "#0D3B7A",
-    onPrimaryContainer: "#D3E1FF",
+    primary: "#6FCFC5",
+    onPrimary: "#00382F",
+    primaryContainer: "#0F6B64",
+    onPrimaryContainer: "#E6F4F2",
   },
 };
