@@ -32,7 +32,7 @@ export function AppDrawerContent(props: DrawerContentComponentProps) {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+    <View style={styles.container}>
       <View
         style={[
           styles.header,
@@ -94,6 +94,7 @@ export function AppDrawerContent(props: DrawerContentComponentProps) {
 
 const styles = StyleSheet.create({
   container: {
+    backgroundColor: "#F2F5FA",
     flex: 1,
   },
   header: {
