@@ -42,13 +42,7 @@ export function AppDrawerContent(props: DrawerContentComponentProps) {
         ]}
       />
       <Pressable
-        style={[
-          styles.profileCard,
-          {
-            backgroundColor: theme.colors.surface,
-            shadowColor: theme.colors.shadow,
-          },
-        ]}
+        style={[styles.profileCard, { shadowColor: theme.colors.shadow }]}
         onPress={goToProfile}
       >
         {avatarUrl ? (
@@ -63,14 +57,11 @@ export function AppDrawerContent(props: DrawerContentComponentProps) {
         )}
         <View style={styles.profileText}>
           <Text style={styles.name}>{name}</Text>
-          <Text
-            variant="bodySmall"
-            style={{ color: theme.colors.onSurfaceVariant }}
-          >
+          <Text variant="bodySmall" style={styles.cid}>
             {cid}
           </Text>
         </View>
-        <Icon source="chevron-right" size={22} color={theme.colors.onSurfaceVariant} />
+        <Icon source="chevron-right" size={22} color="#667085" />
       </Pressable>
 
       <DrawerContentScrollView
@@ -104,6 +95,7 @@ const styles = StyleSheet.create({
   },
   profileCard: {
     alignItems: "center",
+    backgroundColor: "#FFFFFF",
     borderRadius: 20,
     elevation: 4,
     flexDirection: "row",
@@ -122,6 +114,9 @@ const styles = StyleSheet.create({
     color: "#101828",
     fontSize: 16,
     fontWeight: "bold",
+  },
+  cid: {
+    color: "#667085",
   },
   scrollContent: {
     paddingTop: 16,
