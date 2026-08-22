@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
     marginLeft: 12,
   },
   name: {
-    color: "#000000",
+    color: "#FFFFFF",
     fontSize: 16,
     fontWeight: "bold",
   },
