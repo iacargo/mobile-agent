@@ -1,6 +1,6 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useState } from "react";
-import { FlatList, Modal, Pressable, StyleSheet, View } from "react-native";
+import { FlatList, Modal, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { Text } from "react-native-paper";
 import { containerContents, ContainerItem, Groupage, timelineSteps } from "@/lib/mock-groupage-data";
 
@@ -14,6 +14,7 @@ export function GroupageRow({ groupage }: { groupage: Groupage }) {
   const [expanded, setExpanded] = useState(false);
   const [contentVisible, setContentVisible] = useState(false);
   const items = containerContents[groupage.id] ?? [];
+  const { height: windowHeight } = useWindowDimensions();
 
   return (
     <View>
@@ -56,7 +57,10 @@ export function GroupageRow({ groupage }: { groupage: Groupage }) {
         onRequestClose={() => setContentVisible(false)}
       >
         <Pressable style={styles.modalBackdrop} onPress={() => setContentVisible(false)}>
-          <Pressable style={styles.modalSheet} onPress={() => {}}>
+          <Pressable
+            style={[styles.modalSheet, { height: windowHeight * 0.75 }]}
+            onPress={() => {}}
+          >
             <View style={styles.modalHeader}>
               <View>
                 <Text style={styles.modalTitle}>{groupage.code}</Text>
@@ -233,12 +237,11 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
-    maxHeight: "75%",
     paddingHorizontal: 20,
     paddingTop: 20,
   },
   modalList: {
-    flexShrink: 1,
+    flex: 1,
   },
   modalListContent: {
     paddingBottom: 32,
