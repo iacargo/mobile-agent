@@ -27,9 +27,10 @@ export const timelineSteps: TimelineStep[] = [
 
 export interface ContainerItem {
   id: string;
-  description: string;
   client: string;
+  designation: string;
   quantity: number;
+  volume: number;
 }
 
 const clientPool = [
@@ -47,7 +48,7 @@ const clientPool = [
   "Pharmacie Coulibaly",
 ];
 
-const descriptionPool = [
+const designationPool = [
   "Cartons de vêtements",
   "Pièces détachées moto",
   "Électroménager",
@@ -71,12 +72,16 @@ const descriptionPool = [
 ];
 
 function generateContainerItems(seed: number, count: number): ContainerItem[] {
-  return Array.from({ length: count }, (_, i) => ({
-    id: String(i + 1),
-    description: descriptionPool[(seed * 3 + i * 2) % descriptionPool.length],
-    client: clientPool[(seed + i) % clientPool.length],
-    quantity: ((seed + i * 7) % 18) + 3,
-  }));
+  return Array.from({ length: count }, (_, i) => {
+    const quantity = ((seed + i * 7) % 18) + 3;
+    return {
+      id: String(i + 1),
+      client: clientPool[(seed + i) % clientPool.length],
+      designation: designationPool[(seed * 3 + i * 2) % designationPool.length],
+      quantity,
+      volume: Math.round((quantity * 0.18 + ((seed + i * 3) % 7) * 0.1) * 100) / 100,
+    };
+  });
 }
 
 export const containerContents: Record<string, ContainerItem[]> = {

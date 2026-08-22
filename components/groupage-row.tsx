@@ -82,10 +82,13 @@ export function GroupageRow({ groupage }: { groupage: Groupage }) {
                   ]}
                 >
                   <View style={styles.rowText}>
-                    <Text style={styles.rowTitle}>{item.description}</Text>
+                    <Text style={styles.rowTitle}>{item.designation}</Text>
                     <Text style={styles.rowSubtitle}>{item.client}</Text>
                   </View>
-                  <Text style={styles.modalQuantity}>x{item.quantity}</Text>
+                  <View style={styles.modalItemMeta}>
+                    <Text style={styles.modalQuantity}>x{item.quantity}</Text>
+                    <Text style={styles.modalVolume}>{item.volume.toFixed(2)} m³</Text>
+                  </View>
                 </View>
               )}
             />
@@ -271,10 +274,18 @@ const styles = StyleSheet.create({
     borderBottomColor: "#EEF0F3",
     borderBottomWidth: 1,
   },
+  modalItemMeta: {
+    alignItems: "flex-end",
+    gap: 2,
+  },
   modalQuantity: {
     color: "#0F6B64",
     fontSize: 13.5,
     fontWeight: "700",
+  },
+  modalVolume: {
+    color: "#667085",
+    fontSize: 11.5,
   },
   timeline: {
     backgroundColor: "#FAFBFC",
