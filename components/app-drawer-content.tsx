@@ -1,17 +1,14 @@
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import {
   DrawerContentComponentProps,
   DrawerContentScrollView,
   DrawerItemList,
 } from "@react-navigation/drawer";
-import { Avatar, Button, Divider, Text, useTheme } from "react-native-paper";
-import { SafeAreaView } from "react-native-safe-area-context";
-
-const currentUser = {
-  name: "Jean Dupont",
-  cid: "CID-004821",
-  avatarUrl: undefined as string | undefined,
-};
+import { useRouter } from "expo-router";
+import { Avatar, Button, Text, useTheme } from "react-native-paper";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { logout } from "@/store/slices/auth-slice";
 
 function getInitials(name: string) {
   return name
@@ -24,42 +21,69 @@ function getInitials(name: string) {
 
 export function AppDrawerContent(props: DrawerContentComponentProps) {
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const dispatch = useAppDispatch();
+  const { name, cid, avatarUrl } = useAppSelector((state) => state.auth);
+
+  const goToProfile = () => {
+    router.push("/profile");
+    props.navigation.closeDrawer();
+  };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top", "bottom", "left"]}>
-      <DrawerContentScrollView {...props} contentContainerStyle={styles.scrollContent}>
-        <View style={styles.profile}>
-          {currentUser.avatarUrl ? (
-            <Avatar.Image size={64} source={{ uri: currentUser.avatarUrl }} />
+    <View style={styles.container}>
+      <View
+        style={[
+          styles.banner,
+          { backgroundColor: theme.colors.primary, paddingTop: insets.top + 16 },
+        ]}
+      >
+        <Pressable style={styles.profileRow} onPress={goToProfile}>
+          {avatarUrl ? (
+            <Avatar.Image size={48} source={{ uri: avatarUrl }} />
           ) : (
-            <Avatar.Text size={64} label={getInitials(currentUser.name)} />
+            <Avatar.Text size={48} label={getInitials(name)} />
           )}
-          <Text variant="titleMedium" style={styles.name}>
-            {currentUser.name}
-          </Text>
+          <View style={styles.profileText}>
+            <Text
+              variant="titleMedium"
+              style={[styles.name, { color: theme.colors.onPrimary }]}
+            >
+              {name}
+            </Text>
+            <Text
+              variant="bodySmall"
+              style={{ color: theme.colors.onPrimary, opacity: 0.8 }}
+            >
+              {cid}
+            </Text>
+          </View>
           <Text
-            variant="bodySmall"
-            style={[styles.cid, { color: theme.colors.onSurfaceVariant }]}
+            variant="titleLarge"
+            style={{ color: theme.colors.onPrimary }}
           >
-            {currentUser.cid}
+            {">"}
           </Text>
-        </View>
-        <Divider />
+        </Pressable>
+      </View>
+      <DrawerContentScrollView {...props}>
         <DrawerItemList {...props} />
       </DrawerContentScrollView>
-      <Divider />
-      <Button
-        style={styles.logoutButton}
-        contentStyle={styles.logoutButtonContent}
-        icon="logout"
-        mode="text"
-        onPress={() => {
-          // TODO: wire to auth/logout logic
-        }}
+      <View
+        style={[styles.footer, { paddingBottom: insets.bottom + 8 }]}
       >
-        Déconnexion
-      </Button>
-    </SafeAreaView>
+        <Button
+          icon="logout"
+          mode="text"
+          textColor={theme.colors.error}
+          contentStyle={styles.logoutButtonContent}
+          onPress={() => dispatch(logout())}
+        >
+          Déconnexion
+        </Button>
+      </View>
+    </View>
   );
 }
 
@@ -67,23 +91,24 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  scrollContent: {
-    paddingTop: 0,
-  },
-  profile: {
-    alignItems: "flex-start",
+  banner: {
+    paddingBottom: 16,
     paddingHorizontal: 16,
-    paddingVertical: 20,
+  },
+  profileRow: {
+    alignItems: "center",
+    flexDirection: "row",
+  },
+  profileText: {
+    flex: 1,
+    marginLeft: 12,
   },
   name: {
     fontWeight: "bold",
-    marginTop: 12,
   },
-  cid: {
-    marginTop: 2,
-  },
-  logoutButton: {
-    margin: 8,
+  footer: {
+    paddingHorizontal: 8,
+    paddingTop: 8,
   },
   logoutButtonContent: {
     justifyContent: "flex-start",
