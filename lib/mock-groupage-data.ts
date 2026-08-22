@@ -32,39 +32,63 @@ export interface ContainerItem {
   quantity: number;
 }
 
+const clientPool = [
+  "Boutique Diallo",
+  "Sarl Traoré & Fils",
+  "Fatoumata Sow",
+  "Ibrahim Koné",
+  "Aminata Diallo",
+  "Quincaillerie Sidibé",
+  "Épicerie Koné",
+  "Alimentation Cissé",
+  "Moussa Traoré",
+  "Fatou Camara",
+  "Boutique Keita",
+  "Pharmacie Coulibaly",
+];
+
+const descriptionPool = [
+  "Cartons de vêtements",
+  "Pièces détachées moto",
+  "Électroménager",
+  "Sacs de riz",
+  "Matériel de construction",
+  "Chaussures",
+  "Cosmétiques",
+  "Pièces automobiles",
+  "Textiles",
+  "Vaisselle",
+  "Appareils électroniques",
+  "Meubles",
+  "Sacs de ciment",
+  "Jouets",
+  "Articles de bureau",
+  "Produits d'hygiène",
+  "Bidons d'huile",
+  "Outillage",
+  "Literie",
+  "Ustensiles de cuisine",
+];
+
+function generateContainerItems(seed: number, count: number): ContainerItem[] {
+  return Array.from({ length: count }, (_, i) => ({
+    id: String(i + 1),
+    description: descriptionPool[(seed * 3 + i * 2) % descriptionPool.length],
+    client: clientPool[(seed + i) % clientPool.length],
+    quantity: ((seed + i * 7) % 18) + 3,
+  }));
+}
+
 export const containerContents: Record<string, ContainerItem[]> = {
-  "1": [
-    { id: "1", description: "Cartons de vêtements", client: "Boutique Diallo", quantity: 12 },
-    { id: "2", description: "Pièces détachées moto", client: "Sarl Traoré & Fils", quantity: 4 },
-  ],
-  "2": [
-    { id: "1", description: "Électroménager", client: "Fatoumata Sow", quantity: 6 },
-    { id: "2", description: "Sacs de riz", client: "Épicerie Koné", quantity: 30 },
-  ],
-  "3": [
-    { id: "1", description: "Matériel de construction", client: "Quincaillerie Sidibé", quantity: 18 },
-  ],
-  "4": [
-    { id: "1", description: "Chaussures", client: "Aminata Diallo", quantity: 22 },
-    { id: "2", description: "Cosmétiques", client: "Alimentation Cissé", quantity: 9 },
-  ],
-  "5": [
-    { id: "1", description: "Pièces automobiles", client: "Ibrahim Koné", quantity: 5 },
-  ],
-  "6": [
-    { id: "1", description: "Textiles", client: "Boutique Diallo", quantity: 15 },
-    { id: "2", description: "Vaisselle", client: "Sarl Traoré & Fils", quantity: 20 },
-  ],
-  "7": [
-    { id: "1", description: "Appareils électroniques", client: "Fatoumata Sow", quantity: 8 },
-  ],
-  "8": [
-    { id: "1", description: "Meubles", client: "Quincaillerie Sidibé", quantity: 3 },
-    { id: "2", description: "Sacs de ciment", client: "Épicerie Koné", quantity: 40 },
-  ],
-  "9": [
-    { id: "1", description: "Jouets", client: "Aminata Diallo", quantity: 25 },
-  ],
+  "1": generateContainerItems(1, 24),
+  "2": generateContainerItems(2, 31),
+  "3": generateContainerItems(3, 27),
+  "4": generateContainerItems(4, 35),
+  "5": generateContainerItems(5, 22),
+  "6": generateContainerItems(6, 29),
+  "7": generateContainerItems(7, 26),
+  "8": generateContainerItems(8, 38),
+  "9": generateContainerItems(9, 23),
 };
 
 export const groupages: Groupage[] = [

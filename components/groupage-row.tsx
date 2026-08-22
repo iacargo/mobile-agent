@@ -1,8 +1,8 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useState } from "react";
-import { Modal, Pressable, StyleSheet, View } from "react-native";
+import { FlatList, Modal, Pressable, StyleSheet, View } from "react-native";
 import { Text } from "react-native-paper";
-import { containerContents, Groupage, timelineSteps } from "@/lib/mock-groupage-data";
+import { containerContents, ContainerItem, Groupage, timelineSteps } from "@/lib/mock-groupage-data";
 
 function stepStatus(index: number, currentStep: number) {
   if (index < currentStep) return "done" as const;
@@ -66,19 +66,29 @@ export function GroupageRow({ groupage }: { groupage: Groupage }) {
                 <MaterialCommunityIcons name="close" size={22} color="#667085" />
               </Pressable>
             </View>
-            <Text style={styles.modalSectionTitle}>Contenu du conteneur</Text>
-            {items.map((item, index) => (
-              <View
-                key={item.id}
-                style={[styles.modalItem, index < items.length - 1 && styles.modalItemDivider]}
-              >
-                <View style={styles.rowText}>
-                  <Text style={styles.rowTitle}>{item.description}</Text>
-                  <Text style={styles.rowSubtitle}>{item.client}</Text>
+            <Text style={styles.modalSectionTitle}>
+              Contenu du conteneur &middot; {items.length} colis
+            </Text>
+            <FlatList
+              data={items}
+              style={styles.modalList}
+              contentContainerStyle={styles.modalListContent}
+              keyExtractor={(item) => item.id}
+              renderItem={({ item, index }: { item: ContainerItem; index: number }) => (
+                <View
+                  style={[
+                    styles.modalItem,
+                    index < items.length - 1 && styles.modalItemDivider,
+                  ]}
+                >
+                  <View style={styles.rowText}>
+                    <Text style={styles.rowTitle}>{item.description}</Text>
+                    <Text style={styles.rowSubtitle}>{item.client}</Text>
+                  </View>
+                  <Text style={styles.modalQuantity}>x{item.quantity}</Text>
                 </View>
-                <Text style={styles.modalQuantity}>x{item.quantity}</Text>
-              </View>
-            ))}
+              )}
+            />
           </Pressable>
         </Pressable>
       </Modal>
@@ -220,10 +230,15 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
-    maxHeight: "70%",
-    paddingBottom: 32,
+    maxHeight: "75%",
     paddingHorizontal: 20,
     paddingTop: 20,
+  },
+  modalList: {
+    flexShrink: 1,
+  },
+  modalListContent: {
+    paddingBottom: 32,
   },
   modalHeader: {
     alignItems: "flex-start",
