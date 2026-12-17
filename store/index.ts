@@ -4,6 +4,7 @@ import authReducer from "./slices/auth-slice";
 import basketsReducer from "./slices/baskets-slice";
 import notificationsReducer from "./slices/notifications-slice";
 import parcelsReducer from "./slices/parcels-slice";
+import unloadingReducer from "./slices/unloading-slice";
 
 export const store = configureStore({
   reducer: {
@@ -12,6 +13,7 @@ export const store = configureStore({
     baskets: basketsReducer,
     notifications: notificationsReducer,
     parcels: parcelsReducer,
+    unloading: unloadingReducer,
   },
 });
 

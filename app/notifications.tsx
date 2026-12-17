@@ -1,5 +1,5 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { type Href, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { Text } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -19,8 +19,7 @@ export default function NotificationsScreen() {
 
   const open = (notification: Notification) => {
     dispatch(markRead(notification.id));
-    // TODO: drop the cast once /suivi-lome and /dechargement exist (ICMA-35, ICMA-20).
-    if (notification.href) router.push(notification.href as Href);
+    if (notification.href) router.push(notification.href);
   };
 
   return (

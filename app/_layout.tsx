@@ -7,6 +7,7 @@ import { Provider as ReduxProvider } from "react-redux";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AppDrawerContent } from "@/components/app-drawer-content";
 import { OverdueDebtAlert } from "@/components/overdue-debt-alert";
+import { UnloadingMockSync } from "@/components/unloading-mock-sync";
 import { paperDarkTheme, paperLightTheme } from "@/constants/paper-theme";
 import { useDrawerWidth } from "@/hooks/use-drawer-width";
 import { store } from "@/store";
@@ -25,6 +26,7 @@ export default function RootLayout() {
           <PaperProvider theme={paperTheme}>
             <AppNavigator />
             <OverdueDebtAlert />
+            <UnloadingMockSync />
           </PaperProvider>
         </ReduxProvider>
       </SafeAreaProvider>
@@ -37,7 +39,7 @@ function AppNavigator() {
   const colorScheme = useColorScheme();
   const paperTheme = colorScheme === "dark" ? paperDarkTheme : paperLightTheme;
   const drawerWidth = useDrawerWidth();
-  const { permissions } = useAppSelector((state) => state.auth);
+  const { permissions, roles } = useAppSelector((state) => state.auth);
 
   return (
     <Drawer
@@ -144,6 +146,15 @@ function AppNavigator() {
           ),
         }}
       />
+      <Drawer.Screen
+        name="dechargement/index"
+        options={{
+          title: "Déchargement",
+          ...(roles.includes("dechargeur") ? {} : { drawerItemStyle: hidden }),
+          drawerIcon: ({ color, size }) => <MaterialCommunityIcons name="dolly" color={color as string} size={size} />,
+        }}
+      />
+      <Drawer.Screen name="dechargement/[id]" options={{ title: "Déchargement", drawerItemStyle: hidden }} />
       <Drawer.Screen name="client/[id]" options={{ title: "Fiche client", drawerItemStyle: hidden }} />
       <Drawer.Screen
         name="profile"
