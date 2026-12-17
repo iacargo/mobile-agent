@@ -6,6 +6,7 @@ import { PaperProvider } from "react-native-paper";
 import { Provider as ReduxProvider } from "react-redux";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AppDrawerContent } from "@/components/app-drawer-content";
+import { OverdueDebtAlert } from "@/components/overdue-debt-alert";
 import { paperDarkTheme, paperLightTheme } from "@/constants/paper-theme";
 import { useDrawerWidth } from "@/hooks/use-drawer-width";
 import { store } from "@/store";
@@ -126,6 +127,7 @@ export default function RootLayout() {
                 }}
               />
             </Drawer>
+            <OverdueDebtAlert />
           </PaperProvider>
         </ReduxProvider>
       </SafeAreaProvider>
