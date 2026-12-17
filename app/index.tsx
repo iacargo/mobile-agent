@@ -1,6 +1,6 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { DrawerActions } from "expo-router/react-navigation";
-import { useNavigation } from "expo-router";
+import { useNavigation, useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { Text } from "react-native-paper";
@@ -13,6 +13,8 @@ import Animated, {
   withSpring,
 } from "react-native-reanimated";
 import { StatusBarFrame } from "@/components/status-bar-frame";
+import { formatDate } from "@/lib/format";
+import { lomeGroupages, lomeStateColors, lomeStateLabels } from "@/lib/lome";
 import { debtSeverity, debtSeverityColors, statusColors } from "@/constants/status-colors";
 import {
   clientsToFollowUp,
@@ -122,7 +124,10 @@ function ScalePressable({
 
 export default function DashboardScreen() {
   const navigation = useNavigation();
+  const router = useRouter();
   const { name } = useAppSelector((state) => state.auth);
+  // Groupages at Lomé waiting for, or being prepared for, dispatch to Ouagadougou (ICMA-34).
+  const lomeWaiting = lomeGroupages().filter((item) => item.state !== "expedie");
 
   return (
     <View style={styles.screen}>
@@ -204,6 +209,53 @@ export default function DashboardScreen() {
             <MaterialCommunityIcons name="cash-plus" size={18} color="#0F6B64" />
             <Text style={styles.actionLabelSecondary}>Enregistrer paiement</Text>
           </ScalePressable>
+        </Animated.View>
+
+        <Animated.View entering={FadeInUp.delay(820).duration(500)} style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>À Lomé · vers Ouagadougou</Text>
+            <Pressable style={styles.seeAll} onPress={() => router.push("/suivi-lome")} hitSlop={8}>
+              <Text style={styles.seeAllLabel}>Voir tout</Text>
+              <MaterialCommunityIcons name="chevron-right" size={14} color="#0F6B64" />
+            </Pressable>
+          </View>
+          <View style={styles.listCard}>
+            {lomeWaiting.length === 0 ? (
+              <View style={styles.listRow}>
+                <Text style={styles.rowSubtitle}>Aucun groupage en attente à Lomé.</Text>
+              </View>
+            ) : (
+              lomeWaiting.map((item, index) => {
+                const colors = lomeStateColors[item.state];
+                return (
+                  <Pressable
+                    key={item.groupage.id}
+                    style={[styles.listRow, index < lomeWaiting.length - 1 && styles.listRowDivider]}
+                    onPress={() =>
+                      router.push({ pathname: "/suivi-lome", params: { groupage: item.groupage.id } })
+                    }
+                  >
+                    <View style={styles.rowIcon}>
+                      <MaterialCommunityIcons name="ferry" size={18} color="#475467" />
+                    </View>
+                    <View style={styles.rowText}>
+                      <Text style={styles.rowTitle}>{item.groupage.code}</Text>
+                      <Text style={styles.rowSubtitle}>
+                        Arrivé le {formatDate(item.arrivedAt)} · {item.days} j d&apos;attente
+                      </Text>
+                    </View>
+                    <View style={styles.rowMeta}>
+                      <View style={[styles.statusChip, { backgroundColor: colors.bg }]}>
+                        <Text style={[styles.statusChipLabel, { color: colors.text }]}>
+                          {lomeStateLabels[item.state]}
+                        </Text>
+                      </View>
+                    </View>
+                  </Pressable>
+                );
+              })
+            )}
+          </View>
         </Animated.View>
 
         <Animated.View entering={FadeInUp.delay(860).duration(500)} style={styles.section}>
