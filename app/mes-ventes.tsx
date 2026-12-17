@@ -1,152 +1,111 @@
-import { ScrollView, StyleSheet, View } from "react-native";
+import { useCallback, useState } from "react";
+import { RefreshControl, ScrollView, View } from "react-native";
 import { Text } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { StatusBarFrame } from "@/components/status-bar-frame";
 import { ScreenHeader } from "@/components/screen-header";
+import { StatusBarFrame } from "@/components/status-bar-frame";
+import {
+  Banner,
+  colors,
+  EmptyState,
+  IconBadge,
+  ListCard,
+  ListRow,
+  RowText,
+  Section,
+  sharedStyles,
+  StatusChip,
+  SummaryCard,
+} from "@/components/ui";
 import { saleStatusColors } from "@/constants/status-colors";
-import { formatAmount } from "@/lib/mock-dashboard-data";
-import { saleStatusLabels, sales } from "@/lib/mock-sales-data";
+import { formatAmount, formatDateTime } from "@/lib/format";
+import { allClients } from "@/lib/mock-clients-data";
+import { saleStatusLabels, salesOf } from "@/lib/mock-sales-data";
+import { useAppSelector } from "@/store/hooks";
 
 export default function MesVentesScreen() {
+  const { cid } = useAppSelector((state) => state.auth);
+  const baskets = useAppSelector((state) => state.baskets.items).filter((basket) => basket.commercialId === cid);
+  // Only sales validated by the cash desk and attributed to this agent.
+  const sales = salesOf(cid);
   const totalAmount = sales.reduce((sum, sale) => sum + sale.amount, 0);
 
+  const [refreshing, setRefreshing] = useState(false);
+  const onRefresh = useCallback(() => {
+    // Mock refresh: the sales API will be called here.
+    setRefreshing(true);
+    setTimeout(() => setRefreshing(false), 600);
+  }, []);
+
   return (
-    <SafeAreaView style={styles.screen} edges={["left", "right"]}>
+    <SafeAreaView style={sharedStyles.screen} edges={["left", "right"]}>
       <StatusBarFrame />
-      <ScrollView contentContainerStyle={styles.scrollContent}>
+      <ScrollView
+        contentContainerStyle={sharedStyles.scrollContent}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+      >
         <ScreenHeader title="Mes ventes" />
 
-        <View style={styles.summaryRow}>
-          <View style={styles.summaryCard}>
-            <Text style={styles.summaryValue}>{formatAmount(totalAmount)}</Text>
-            <Text style={styles.summaryLabel}>Ventes du mois</Text>
-          </View>
-          <View style={styles.summaryCard}>
-            <Text style={styles.summaryValue}>{sales.length}</Text>
-            <Text style={styles.summaryLabel}>Nombre de ventes</Text>
-          </View>
+        <View style={sharedStyles.summaryRow}>
+          <SummaryCard value={formatAmount(totalAmount)} label="Ventes validées" />
+          <SummaryCard value={String(sales.length)} label="Nombre de ventes" />
         </View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Historique</Text>
-          <View style={styles.listCard}>
-            {sales.map((sale, index) => {
-              const colors = saleStatusColors[sale.status];
-              return (
-                <View
-                  key={sale.id}
-                  style={[styles.listRow, index < sales.length - 1 && styles.listRowDivider]}
-                >
-                  <View style={styles.rowText}>
-                    <Text style={styles.rowTitle}>{sale.client}</Text>
-                    <Text style={styles.rowSubtitle}>{sale.date}</Text>
-                  </View>
-                  <View style={styles.rowMeta}>
-                    <Text style={styles.rowAmount}>{formatAmount(sale.amount)}</Text>
-                    <View style={[styles.statusChip, { backgroundColor: colors.bg }]}>
-                      <Text style={[styles.statusChipLabel, { color: colors.text }]}>
-                        {saleStatusLabels[sale.status]}
-                      </Text>
+        {baskets.length > 0 ? (
+          <Section title="Paniers en attente de la caisse">
+            <ListCard>
+              {baskets.map((basket, index) => {
+                const client = allClients.find((item) => item.id === basket.clientId);
+                return (
+                  <ListRow key={basket.id} divider={index < baskets.length - 1}>
+                    <IconBadge icon="basket-outline" color={colors.warning} bg={colors.warningSoft} />
+                    <RowText
+                      title={client?.name ?? "Client inconnu"}
+                      subtitle={`${basket.parcelIds.length} colis · ${formatDateTime(basket.createdAt)}`}
+                      caption={basket.id}
+                    />
+                    <View style={sharedStyles.rowMeta}>
+                      <Text style={sharedStyles.rowAmount}>{formatAmount(basket.total)}</Text>
+                      <StatusChip label="Transmis" color={colors.warning} bg={colors.warningSoft} />
                     </View>
-                  </View>
-                </View>
-              );
-            })}
-          </View>
-        </View>
+                  </ListRow>
+                );
+              })}
+            </ListCard>
+            <View style={{ marginTop: 12 }}>
+              <Banner
+                icon="information-outline"
+                label="Un panier devient une vente uniquement après validation par la caisse."
+              />
+            </View>
+          </Section>
+        ) : null}
+
+        <Section title="Ventes validées">
+          {sales.length === 0 ? (
+            <EmptyState icon="cash-remove" label="Aucune vente validée pour le moment." />
+          ) : (
+            <ListCard>
+              {sales.map((sale, index) => {
+                const statusColors = saleStatusColors[sale.status];
+                return (
+                  <ListRow key={sale.id} divider={index < sales.length - 1}>
+                    <RowText title={sale.client} subtitle={sale.date} />
+                    <View style={sharedStyles.rowMeta}>
+                      <Text style={sharedStyles.rowAmount}>{formatAmount(sale.amount)}</Text>
+                      <StatusChip
+                        label={saleStatusLabels[sale.status]}
+                        color={statusColors.text}
+                        bg={statusColors.bg}
+                      />
+                    </View>
+                  </ListRow>
+                );
+              })}
+            </ListCard>
+          )}
+        </Section>
       </ScrollView>
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: {
-    backgroundColor: "#F6F7F9",
-    flex: 1,
-  },
-  scrollContent: {
-    paddingBottom: 24,
-  },
-  summaryRow: {
-    flexDirection: "row",
-    gap: 12,
-    paddingHorizontal: 20,
-  },
-  summaryCard: {
-    backgroundColor: "#FFFFFF",
-    borderColor: "#E4E7EC",
-    borderRadius: 16,
-    borderWidth: 1,
-    flex: 1,
-    padding: 16,
-  },
-  summaryValue: {
-    color: "#101828",
-    fontSize: 20,
-    fontWeight: "800",
-  },
-  summaryLabel: {
-    color: "#667085",
-    fontSize: 12.5,
-    marginTop: 4,
-  },
-  section: {
-    paddingHorizontal: 20,
-    paddingTop: 20,
-  },
-  sectionTitle: {
-    color: "#101828",
-    fontSize: 16,
-    fontWeight: "800",
-    marginBottom: 10,
-  },
-  listCard: {
-    backgroundColor: "#FFFFFF",
-    borderColor: "#E4E7EC",
-    borderRadius: 16,
-    borderWidth: 1,
-    overflow: "hidden",
-  },
-  listRow: {
-    alignItems: "center",
-    flexDirection: "row",
-    gap: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 13,
-  },
-  listRowDivider: {
-    borderBottomColor: "#EEF0F3",
-    borderBottomWidth: 1,
-  },
-  rowText: {
-    flex: 1,
-  },
-  rowTitle: {
-    color: "#101828",
-    fontSize: 13.5,
-    fontWeight: "700",
-  },
-  rowSubtitle: {
-    color: "#667085",
-    fontSize: 12.5,
-    marginTop: 1,
-  },
-  rowMeta: {
-    alignItems: "flex-end",
-    gap: 4,
-  },
-  rowAmount: {
-    color: "#101828",
-    fontSize: 13.5,
-    fontWeight: "700",
-  },
-  statusChip: {
-    borderRadius: 999,
-    paddingHorizontal: 9,
-    paddingVertical: 3,
-  },
-  statusChipLabel: {
-    fontSize: 11,
-    fontWeight: "700",
-  },
-});
