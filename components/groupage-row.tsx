@@ -2,7 +2,15 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useState } from "react";
 import { FlatList, Modal, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { Text } from "react-native-paper";
-import { containerContents, ContainerItem, Groupage, timelineSteps } from "@/lib/mock-groupage-data";
+import { formatDate } from "@/lib/format";
+import {
+  containerContents,
+  ContainerItem,
+  Groupage,
+  GroupageState,
+  groupageStateLabels,
+  timelineSteps,
+} from "@/lib/mock-groupage-data";
 
 function stepStatus(index: number, currentStep: number) {
   if (index < currentStep) return "done" as const;
@@ -10,7 +18,7 @@ function stepStatus(index: number, currentStep: number) {
   return "upcoming" as const;
 }
 
-export function GroupageRow({ groupage }: { groupage: Groupage }) {
+export function GroupageRow({ groupage, state }: { groupage: Groupage; state: GroupageState }) {
   const [expanded, setExpanded] = useState(false);
   const [contentVisible, setContentVisible] = useState(false);
   const items = containerContents[groupage.id] ?? [];
@@ -28,7 +36,13 @@ export function GroupageRow({ groupage }: { groupage: Groupage }) {
             <Text style={styles.rowSubtitle}>{groupage.containerNumber}</Text>
           </View>
         </Pressable>
-        {groupage.isStopped ? (
+        {state !== "acheminement" ? (
+          <View style={[styles.stateBadge, state === "decharge" && styles.stateBadgeDone]}>
+            <Text style={[styles.stateBadgeLabel, state === "decharge" && styles.stateBadgeLabelDone]}>
+              {state === "decharge" ? "Déchargé" : "Arrivé"}
+            </Text>
+          </View>
+        ) : groupage.isStopped ? (
           <View style={styles.stoppedBadge}>
             <MaterialCommunityIcons name="pause-circle-outline" size={14} color="#B54708" />
             <Text style={styles.stoppedBadgeLabel}>À l&apos;arrêt</Text>
@@ -65,6 +79,10 @@ export function GroupageRow({ groupage }: { groupage: Groupage }) {
               <View>
                 <Text style={styles.modalTitle}>{groupage.code}</Text>
                 <Text style={styles.modalSubtitle}>{groupage.containerNumber}</Text>
+                <Text style={styles.modalSubtitle}>
+                  {groupageStateLabels[state]}
+                  {groupage.lomeArrivedAt ? ` · Arrivé à Lomé le ${formatDate(groupage.lomeArrivedAt)}` : ""}
+                </Text>
               </View>
               <Pressable onPress={() => setContentVisible(false)}>
                 <MaterialCommunityIcons name="close" size={22} color="#667085" />
@@ -224,6 +242,23 @@ const styles = StyleSheet.create({
     color: "#B54708",
     fontSize: 12.5,
     fontWeight: "700",
+  },
+  stateBadge: {
+    backgroundColor: "#F2F4F7",
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  stateBadgeDone: {
+    backgroundColor: "#ECFDF3",
+  },
+  stateBadgeLabel: {
+    color: "#475467",
+    fontSize: 12.5,
+    fontWeight: "700",
+  },
+  stateBadgeLabelDone: {
+    color: "#067647",
   },
   chevronButton: {
     padding: 4,

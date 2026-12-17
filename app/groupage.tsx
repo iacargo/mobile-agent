@@ -1,100 +1,89 @@
 import { useMemo, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
-import { Searchbar, Text } from "react-native-paper";
+import { ScrollView, View } from "react-native";
+import { Searchbar } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { StatusBarFrame } from "@/components/status-bar-frame";
 import { GroupageRow } from "@/components/groupage-row";
 import { ScreenHeader } from "@/components/screen-header";
-import { groupages } from "@/lib/mock-groupage-data";
+import { StatusBarFrame } from "@/components/status-bar-frame";
+import { colors, EmptyState, ListCard, Section, SegmentedFilter, sharedStyles } from "@/components/ui";
+import { useClosedUnloadingIds } from "@/hooks/use-parcels";
+import { matches } from "@/lib/format";
+import { GroupageState, groupageState, groupageStateLabels, publishedGroupages } from "@/lib/mock-groupage-data";
+
+type Filter = GroupageState | "tous";
+
+const states: GroupageState[] = ["acheminement", "non_decharge", "decharge"];
 
 export default function GroupageScreen() {
+  const closedUnloadingIds = useClosedUnloadingIds();
   const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<Filter>("tous");
 
-  const filteredGroupages = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
-    if (!normalized) return groupages;
-    return groupages.filter(
-      (groupage) =>
-        groupage.code.toLowerCase().includes(normalized) ||
-        groupage.containerNumber.toLowerCase().includes(normalized)
-    );
-  }, [query]);
+  // Unpublished groupages (loaded this week) are never exposed on mobile (ICMA-18).
+  const withState = useMemo(
+    () =>
+      publishedGroupages.map((groupage) => ({
+        groupage,
+        state: groupageState(groupage, closedUnloadingIds),
+      })),
+    [closedUnloadingIds]
+  );
+
+  const counts = useMemo(() => {
+    const result: Record<GroupageState, number> = { acheminement: 0, non_decharge: 0, decharge: 0 };
+    for (const item of withState) result[item.state] += 1;
+    return result;
+  }, [withState]);
+
+  const filtered = withState.filter(
+    (item) =>
+      (filter === "tous" || item.state === filter) &&
+      matches(query, item.groupage.code, item.groupage.containerNumber)
+  );
 
   return (
-    <SafeAreaView style={styles.screen} edges={["left", "right"]}>
+    <SafeAreaView style={sharedStyles.screen} edges={["left", "right"]}>
       <StatusBarFrame />
-      <ScrollView contentContainerStyle={styles.scrollContent}>
+      <ScrollView contentContainerStyle={sharedStyles.scrollContent} keyboardShouldPersistTaps="handled">
         <ScreenHeader title="Groupage" />
 
-        <View style={styles.section}>
+        <Section>
           <Searchbar
             placeholder="Rechercher un groupage ou un conteneur"
             value={query}
             onChangeText={setQuery}
-            style={styles.searchbar}
-            inputStyle={styles.searchbarInput}
+            style={sharedStyles.searchbar}
+            inputStyle={sharedStyles.searchbarInput}
           />
-        </View>
+        </Section>
 
-        <View style={styles.section}>
-          {filteredGroupages.length === 0 ? (
-            <Text style={styles.emptyLabel}>Aucun groupage trouvé.</Text>
+        <Section>
+          <SegmentedFilter
+            value={filter}
+            onChange={setFilter}
+            options={[
+              { value: "tous", label: "Tous", count: withState.length },
+              ...states.map((state) => ({ value: state, label: groupageStateLabels[state], count: counts[state] })),
+            ]}
+          />
+          {filtered.length === 0 ? (
+            <EmptyState label="Aucun groupage trouvé." />
           ) : (
-            <View style={styles.listCard}>
-              {filteredGroupages.map((groupage, index) => (
+            <ListCard>
+              {filtered.map((item, index) => (
                 <View
-                  key={groupage.id}
-                  style={index < filteredGroupages.length - 1 && styles.listRowDivider}
+                  key={item.groupage.id}
+                  style={
+                    index < filtered.length - 1 && { borderBottomColor: colors.divider, borderBottomWidth: 1 }
+                  }
                 >
-                  <GroupageRow groupage={groupage} />
+                  <GroupageRow groupage={item.groupage} state={item.state} />
                 </View>
               ))}
-            </View>
+            </ListCard>
           )}
-        </View>
+        </Section>
       </ScrollView>
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: {
-    backgroundColor: "#F6F7F9",
-    flex: 1,
-  },
-  scrollContent: {
-    paddingBottom: 24,
-  },
-  section: {
-    paddingHorizontal: 20,
-    paddingBottom: 16,
-  },
-  searchbar: {
-    backgroundColor: "#FFFFFF",
-    borderColor: "#E4E7EC",
-    borderRadius: 12,
-    borderWidth: 1,
-    elevation: 0,
-  },
-  searchbarInput: {
-    fontSize: 14,
-    minHeight: 0,
-  },
-  listCard: {
-    backgroundColor: "#FFFFFF",
-    borderColor: "#E4E7EC",
-    borderRadius: 16,
-    borderWidth: 1,
-    overflow: "hidden",
-  },
-  listRowDivider: {
-    borderBottomColor: "#EEF0F3",
-    borderBottomWidth: 1,
-  },
-  emptyLabel: {
-    color: "#667085",
-    fontSize: 13.5,
-    textAlign: "center",
-    paddingVertical: 24,
-  },
-});
