@@ -11,6 +11,7 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { logout } from "@/store/slices/auth-slice";
 
 const HEADER_COLOR = "#0F6B64";
+const LOGOUT_COLOR = "#E53935";
 
 function getInitials(name: string) {
   return name
@@ -76,8 +77,8 @@ export function AppDrawerContent(props: DrawerContentComponentProps) {
         style={[styles.logoutRow, { paddingBottom: insets.bottom + 12 }]}
         onPress={() => dispatch(logout())}
       >
-        <Icon source="logout" size={22} color={theme.colors.error} />
-        <Text style={[styles.logoutLabel, { color: theme.colors.error }]}>
+        <Icon source="logout" size={22} color={LOGOUT_COLOR} />
+        <Text style={[styles.logoutLabel, { color: LOGOUT_COLOR }]}>
           Déconnexion
         </Text>
       </Pressable>

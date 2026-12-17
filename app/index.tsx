@@ -1,9 +1,18 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { DrawerActions } from "expo-router/react-navigation";
 import { useNavigation } from "expo-router";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import type { ReactNode } from "react";
+import { Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { Text } from "react-native-paper";
-import { SafeAreaView } from "react-native-safe-area-context";
+import Animated, {
+  FadeIn,
+  FadeInDown,
+  FadeInUp,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from "react-native-reanimated";
+import { StatusBarFrame } from "@/components/status-bar-frame";
 import { debtSeverity, debtSeverityColors, statusColors } from "@/constants/status-colors";
 import {
   clientsToFollowUp,
@@ -73,63 +82,131 @@ function getInitials(name: string) {
     .slice(0, 2);
 }
 
+function formatToday() {
+  const label = new Date().toLocaleDateString("fr-FR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+function getGreeting() {
+  const hour = new Date().getHours();
+  return hour < 18 ? "Bonjour" : "Bonsoir";
+}
+
+function ScalePressable({
+  children,
+  style,
+  onPress,
+}: {
+  children: ReactNode;
+  style?: StyleProp<ViewStyle>;
+  onPress?: () => void;
+}) {
+  const scale = useSharedValue(1);
+  const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
+
+  return (
+    <Pressable
+      onPress={onPress}
+      onPressIn={() => scale.set(withSpring(0.96, { damping: 15, stiffness: 300 }))}
+      onPressOut={() => scale.set(withSpring(1, { damping: 12, stiffness: 250 }))}
+      style={{ flex: 1 }}
+    >
+      <Animated.View style={[style, animatedStyle]}>{children}</Animated.View>
+    </Pressable>
+  );
+}
+
 export default function DashboardScreen() {
   const navigation = useNavigation();
   const { name } = useAppSelector((state) => state.auth);
 
   return (
-    <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        <View style={styles.header}>
-          <View style={styles.headerLeft}>
+    <View style={styles.screen}>
+      <StatusBarFrame />
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        <View style={[styles.hero, { paddingTop: 12 }]}>
+          <Animated.View entering={FadeIn.duration(900)} style={[styles.heroBlob, styles.heroBlobLarge]} />
+          <Animated.View entering={FadeIn.delay(200).duration(900)} style={[styles.heroBlob, styles.heroBlobSmall]} />
+
+          <Animated.View entering={FadeInDown.duration(450)} style={styles.heroTopBar}>
             <Pressable
               style={styles.menuButton}
               onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
+              hitSlop={8}
             >
-              <MaterialCommunityIcons name="menu" size={20} color="#344054" />
+              <MaterialCommunityIcons name="menu" size={22} color="#FFFFFF" />
             </Pressable>
-            <View style={styles.greetingBlock}>
-              <Text style={styles.greeting} numberOfLines={1}>
-                Bonjour, {name.split(" ")[0]}
-              </Text>
-              <Text style={styles.subGreeting} numberOfLines={1}>
-                Commercial · Zone Nord
-              </Text>
+            <View style={styles.datePill}>
+              <MaterialCommunityIcons name="calendar-blank-outline" size={13} color="#D1F0EC" />
+              <Text style={styles.dateLabel}>{formatToday()}</Text>
             </View>
-          </View>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarLabel}>{getInitials(name)}</Text>
-          </View>
+          </Animated.View>
+
+          <Animated.Text
+            entering={FadeInDown.delay(120).duration(500)}
+            style={styles.greeting}
+          >
+            {getGreeting()} 👋
+          </Animated.Text>
+          <Animated.Text
+            entering={FadeInDown.delay(220).duration(550).springify().damping(16)}
+            style={styles.heroName}
+            numberOfLines={2}
+          >
+            {name}
+          </Animated.Text>
+          <Animated.View entering={FadeInDown.delay(320).duration(500)} style={styles.roleRow}>
+            <View style={styles.roleBadge}>
+              <MaterialCommunityIcons name="briefcase-outline" size={13} color="#0F6B64" />
+              <Text style={styles.roleBadgeLabel}>Commercial</Text>
+            </View>
+            <View style={styles.zoneRow}>
+              <MaterialCommunityIcons name="map-marker-outline" size={14} color="#D1F0EC" />
+              <Text style={styles.zoneLabel}>Zone Nord</Text>
+            </View>
+          </Animated.View>
         </View>
 
         <View style={styles.kpiGrid}>
-          {kpis.map((kpi) => (
-            <View key={kpi.key} style={styles.kpiCard}>
-              <View style={[styles.kpiIcon, { backgroundColor: kpi.iconBg }]}>
-                <MaterialCommunityIcons name={kpi.icon} size={18} color={kpi.iconColor} />
+          {kpis.map((kpi, index) => (
+            <Animated.View
+              key={kpi.key}
+              entering={FadeInUp.delay(380 + index * 90).duration(500).springify().damping(18)}
+              style={styles.kpiCard}
+            >
+              <View style={styles.kpiCardTop}>
+                <View style={[styles.kpiIcon, { backgroundColor: kpi.iconBg }]}>
+                  <MaterialCommunityIcons name={kpi.icon} size={18} color={kpi.iconColor} />
+                </View>
+                <View style={[styles.trendPill, { backgroundColor: kpi.trendBg }]}>
+                  <MaterialCommunityIcons name={kpi.trendIcon} size={12} color={kpi.trendColor} />
+                  <Text style={[styles.trendLabel, { color: kpi.trendColor }]}>{kpi.trend}</Text>
+                </View>
               </View>
-              <Text style={styles.kpiValue}>{kpi.value}</Text>
+              <Text style={styles.kpiValue} numberOfLines={1} adjustsFontSizeToFit>
+                {kpi.value}
+              </Text>
               <Text style={styles.kpiLabel}>{kpi.label}</Text>
-              <View style={[styles.trendPill, { backgroundColor: kpi.trendBg }]}>
-                <MaterialCommunityIcons name={kpi.trendIcon} size={12} color={kpi.trendColor} />
-                <Text style={[styles.trendLabel, { color: kpi.trendColor }]}>{kpi.trend}</Text>
-              </View>
-            </View>
+            </Animated.View>
           ))}
         </View>
 
-        <View style={styles.actionsRow}>
-          <View style={[styles.actionButton, styles.actionButtonPrimary]}>
-            <MaterialCommunityIcons name="plus" size={16} color="#FFFFFF" />
+        <Animated.View entering={FadeInUp.delay(760).duration(450)} style={styles.actionsRow}>
+          <ScalePressable style={[styles.actionButton, styles.actionButtonPrimary]}>
+            <MaterialCommunityIcons name="package-variant-plus" size={18} color="#FFFFFF" />
             <Text style={styles.actionLabelPrimary}>Ajouter un colis</Text>
-          </View>
-          <View style={[styles.actionButton, styles.actionButtonSecondary]}>
-            <MaterialCommunityIcons name="plus" size={16} color="#0F6B64" />
+          </ScalePressable>
+          <ScalePressable style={[styles.actionButton, styles.actionButtonSecondary]}>
+            <MaterialCommunityIcons name="cash-plus" size={18} color="#0F6B64" />
             <Text style={styles.actionLabelSecondary}>Enregistrer paiement</Text>
-          </View>
-        </View>
+          </ScalePressable>
+        </Animated.View>
 
-        <View style={styles.section}>
+        <Animated.View entering={FadeInUp.delay(860).duration(500)} style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Colis récents</Text>
             <View style={styles.seeAll}>
@@ -171,9 +248,12 @@ export default function DashboardScreen() {
               );
             })}
           </View>
-        </View>
+        </Animated.View>
 
-        <View style={[styles.section, styles.sectionLast]}>
+        <Animated.View
+          entering={FadeInUp.delay(960).duration(500)}
+          style={[styles.section, styles.sectionLast]}
+        >
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Clients à relancer</Text>
             <View style={styles.seeAll}>
@@ -211,9 +291,9 @@ export default function DashboardScreen() {
               );
             })}
           </View>
-        </View>
+        </Animated.View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -223,65 +303,112 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingBottom: 24,
+    paddingBottom: 32,
   },
-  header: {
+  hero: {
+    backgroundColor: "#0F6B64",
+    borderBottomLeftRadius: 28,
+    borderBottomRightRadius: 28,
+    overflow: "hidden",
+    paddingBottom: 64,
+    paddingHorizontal: 20,
+  },
+  heroBlob: {
+    borderRadius: 999,
+    position: "absolute",
+  },
+  heroBlobLarge: {
+    backgroundColor: "rgba(255,255,255,0.07)",
+    height: 220,
+    right: -70,
+    top: -60,
+    width: 220,
+  },
+  heroBlobSmall: {
+    bottom: -40,
+    backgroundColor: "rgba(255,255,255,0.06)",
+    height: 140,
+    left: -50,
+    width: 140,
+  },
+  heroTopBar: {
     alignItems: "center",
     flexDirection: "row",
     justifyContent: "space-between",
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 16,
-  },
-  headerLeft: {
-    alignItems: "center",
-    flex: 1,
-    flexDirection: "row",
-    gap: 12,
-    marginRight: 12,
+    marginBottom: 22,
   },
   menuButton: {
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
-    borderColor: "#E4E7EC",
-    borderRadius: 12,
+    backgroundColor: "rgba(255,255,255,0.14)",
+    borderColor: "rgba(255,255,255,0.22)",
+    borderRadius: 14,
     borderWidth: 1,
-    flexShrink: 0,
     height: 44,
     justifyContent: "center",
     width: 44,
   },
-  greetingBlock: {
-    flexShrink: 1,
+  datePill: {
+    alignItems: "center",
+    backgroundColor: "rgba(255,255,255,0.12)",
+    borderRadius: 999,
+    flexDirection: "row",
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+  },
+  dateLabel: {
+    color: "#E6F4F2",
+    fontSize: 12,
+    fontWeight: "600",
   },
   greeting: {
-    color: "#101828",
-    fontSize: 18,
+    color: "#B7E3DD",
+    fontSize: 15,
+    fontWeight: "600",
+  },
+  heroName: {
+    color: "#FFFFFF",
+    fontSize: 32,
+    fontWeight: "900",
+    letterSpacing: -0.5,
+    lineHeight: 38,
+    marginTop: 4,
+  },
+  roleRow: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: 12,
+    marginTop: 12,
+  },
+  roleBadge: {
+    alignItems: "center",
+    backgroundColor: "#FFFFFF",
+    borderRadius: 999,
+    flexDirection: "row",
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  roleBadgeLabel: {
+    color: "#0F6B64",
+    fontSize: 12,
     fontWeight: "800",
   },
-  subGreeting: {
-    color: "#667085",
-    fontSize: 13,
-    marginTop: 2,
-  },
-  avatar: {
+  zoneRow: {
     alignItems: "center",
-    backgroundColor: "#0F6B64",
-    borderRadius: 999,
-    flexShrink: 0,
-    height: 44,
-    justifyContent: "center",
-    width: 44,
+    flexDirection: "row",
+    gap: 4,
   },
-  avatarLabel: {
-    color: "#FFFFFF",
-    fontSize: 14,
-    fontWeight: "700",
+  zoneLabel: {
+    color: "#D1F0EC",
+    fontSize: 13,
+    fontWeight: "600",
   },
   kpiGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 12,
+    marginTop: -44,
     paddingHorizontal: 20,
   },
   kpiCard: {
@@ -289,9 +416,19 @@ const styles = StyleSheet.create({
     borderColor: "#E4E7EC",
     borderRadius: 16,
     borderWidth: 1,
+    elevation: 3,
     flexBasis: "47%",
     flexGrow: 1,
     padding: 14,
+    shadowColor: "#101828",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.08,
+    shadowRadius: 14,
+  },
+  kpiCardTop: {
+    alignItems: "center",
+    flexDirection: "row",
+    justifyContent: "space-between",
   },
   kpiIcon: {
     alignItems: "center",
@@ -304,7 +441,7 @@ const styles = StyleSheet.create({
     color: "#101828",
     fontSize: 22,
     fontWeight: "800",
-    marginTop: 10,
+    marginTop: 12,
   },
   kpiLabel: {
     color: "#667085",
@@ -317,7 +454,6 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     flexDirection: "row",
     gap: 3,
-    marginTop: 8,
     paddingHorizontal: 8,
     paddingVertical: 3,
   },
@@ -333,15 +469,19 @@ const styles = StyleSheet.create({
   },
   actionButton: {
     alignItems: "center",
-    borderRadius: 12,
-    flex: 1,
+    borderRadius: 14,
     flexDirection: "row",
     gap: 6,
     justifyContent: "center",
-    paddingVertical: 13,
+    paddingVertical: 14,
   },
   actionButtonPrimary: {
     backgroundColor: "#0F6B64",
+    elevation: 4,
+    shadowColor: "#0F6B64",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
   },
   actionButtonSecondary: {
     backgroundColor: "#FFFFFF",

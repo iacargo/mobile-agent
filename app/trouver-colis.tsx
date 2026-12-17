@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { Searchbar, Text } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { StatusBarFrame } from "@/components/status-bar-frame";
 import { ScreenHeader } from "@/components/screen-header";
 import { statusColors } from "@/constants/status-colors";
 import { allColis, colisStatusLabels } from "@/lib/mock-dashboard-data";
@@ -20,7 +21,8 @@ export default function TrouverColisScreen() {
   }, [query]);
 
   return (
-    <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>
+    <SafeAreaView style={styles.screen} edges={["left", "right"]}>
+      <StatusBarFrame />
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <ScreenHeader title="Trouver un colis" />
 

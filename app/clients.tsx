@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { FlatList, Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { Button, Text } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { StatusBarFrame } from "@/components/status-bar-frame";
 import { ScreenHeader } from "@/components/screen-header";
 import { allClients, Client, myClientIds } from "@/lib/mock-clients-data";
 
@@ -52,15 +53,18 @@ export default function ClientsScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>
+    <SafeAreaView style={styles.screen} edges={["left", "right"]}>
+      <StatusBarFrame />
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <View style={styles.header}>
-          <ScreenHeader title="Clients" />
-          <Pressable style={styles.addButton} onPress={openPicker}>
-            <MaterialCommunityIcons name="plus" size={16} color="#FFFFFF" />
-            <Text style={styles.addButtonLabel}>Ajouter</Text>
-          </Pressable>
-        </View>
+        <ScreenHeader
+          title="Clients"
+          right={
+            <Pressable style={styles.addButton} onPress={openPicker}>
+              <MaterialCommunityIcons name="plus" size={16} color="#0F6B64" />
+              <Text style={styles.addButtonLabel}>Ajouter</Text>
+            </Pressable>
+          }
+        />
 
         <View style={styles.section}>
           <View style={styles.listCard}>
@@ -157,29 +161,22 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingBottom: 24,
   },
-  header: {
-    alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingRight: 20,
-  },
   addButton: {
     alignItems: "center",
-    backgroundColor: "#0F6B64",
-    borderRadius: 10,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 999,
     flexDirection: "row",
     gap: 6,
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
   addButtonLabel: {
-    color: "#FFFFFF",
+    color: "#0F6B64",
     fontSize: 13,
     fontWeight: "700",
   },
   section: {
     paddingHorizontal: 20,
-    paddingTop: 4,
   },
   listCard: {
     backgroundColor: "#FFFFFF",

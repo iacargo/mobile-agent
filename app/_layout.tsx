@@ -22,10 +22,11 @@ export default function RootLayout() {
           <PaperProvider theme={paperTheme}>
             <Drawer
               screenOptions={{
+                headerShown: false,
                 drawerStyle: { width: drawerWidth },
                 drawerType: "front",
-                drawerActiveTintColor: paperTheme.colors.primary,
-                drawerInactiveTintColor: paperTheme.colors.onSurfaceVariant,
+                drawerActiveTintColor: "#101828",
+                drawerInactiveTintColor: "#101828",
                 drawerActiveBackgroundColor: paperTheme.colors.primaryContainer,
                 drawerItemStyle: { borderRadius: 12, marginHorizontal: 8 },
                 drawerLabelStyle: { fontWeight: "600" },
@@ -107,6 +108,7 @@ export default function RootLayout() {
                 name="profile"
                 options={{
                   title: "Profil",
+                  headerShown: true,
                   drawerItemStyle: { display: "none" },
                 }}
               />

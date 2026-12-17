@@ -1,6 +1,7 @@
 import { ScrollView, StyleSheet, View } from "react-native";
 import { Text } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { StatusBarFrame } from "@/components/status-bar-frame";
 import { ScreenHeader } from "@/components/screen-header";
 import { debtSeverity, debtSeverityColors } from "@/constants/status-colors";
 import { allClientDebts, formatAmount } from "@/lib/mock-dashboard-data";
@@ -18,7 +19,8 @@ export default function MesCreancesScreen() {
   const totalDebt = allClientDebts.reduce((sum, client) => sum + client.amount, 0);
 
   return (
-    <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>
+    <SafeAreaView style={styles.screen} edges={["left", "right"]}>
+      <StatusBarFrame />
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <ScreenHeader title="Mes créances" />
 

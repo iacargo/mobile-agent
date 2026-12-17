@@ -1,6 +1,7 @@
 import { ScrollView, StyleSheet, View } from "react-native";
 import { Text } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { StatusBarFrame } from "@/components/status-bar-frame";
 import { ScreenHeader } from "@/components/screen-header";
 import { saleStatusColors } from "@/constants/status-colors";
 import { formatAmount } from "@/lib/mock-dashboard-data";
@@ -10,7 +11,8 @@ export default function MesVentesScreen() {
   const totalAmount = sales.reduce((sum, sale) => sum + sale.amount, 0);
 
   return (
-    <SafeAreaView style={styles.screen} edges={["top", "left", "right"]}>
+    <SafeAreaView style={styles.screen} edges={["left", "right"]}>
+      <StatusBarFrame />
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <ScreenHeader title="Mes ventes" />
 
