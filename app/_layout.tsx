@@ -149,7 +149,6 @@ function AppNavigator() {
         name="profile"
         options={{
           title: "Profil",
-          headerShown: true,
           drawerItemStyle: hidden,
         }}
       />
