@@ -1,179 +1,208 @@
-import { ScrollView, StyleSheet, View } from "react-native";
-import { Text } from "react-native-paper";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
+import { useState } from "react";
+import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Button, Text } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { StatusBarFrame } from "@/components/status-bar-frame";
 import { ScreenHeader } from "@/components/screen-header";
+import { StatusBarFrame } from "@/components/status-bar-frame";
+import {
+  colors,
+  EmptyState,
+  InitialsAvatar,
+  ListCard,
+  ListRow,
+  RowText,
+  Section,
+  SegmentedFilter,
+  sharedStyles,
+  StatusChip,
+  SummaryCard,
+} from "@/components/ui";
 import { debtSeverity, debtSeverityColors } from "@/constants/status-colors";
-import { allClientDebts, formatAmount } from "@/lib/mock-dashboard-data";
+import { formatAmount, formatDate } from "@/lib/format";
+import {
+  ClientDebts,
+  DEBT_OVERDUE_AFTER_DAYS,
+  daysLate,
+  debtsOf,
+  groupDebtsByClient,
+  isOverdue,
+} from "@/lib/mock-debts-data";
+import { useAppSelector } from "@/store/hooks";
 
-function getInitials(name: string) {
-  return name
-    .split(" ")
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase()
-    .slice(0, 2);
-}
+type Filter = "souffrance" | "autres" | "toutes";
 
 export default function MesCreancesScreen() {
-  const totalDebt = allClientDebts.reduce((sum, client) => sum + client.amount, 0);
+  const { cid } = useAppSelector((state) => state.auth);
+  const [filter, setFilter] = useState<Filter>("souffrance");
+  const [detail, setDetail] = useState<ClientDebts | null>(null);
+
+  // Only the receivables attributed to the connected agent.
+  const myDebts = debtsOf(cid);
+  const overdueDebts = myDebts.filter((debt) => isOverdue(debt));
+  const otherDebts = myDebts.filter((debt) => !isOverdue(debt));
+
+  const groups = groupDebtsByClient(
+    filter === "souffrance" ? overdueDebts : filter === "autres" ? otherDebts : myDebts
+  );
+
+  const total = myDebts.reduce((sum, debt) => sum + debt.amount, 0);
+  const overdueTotal = overdueDebts.reduce((sum, debt) => sum + debt.amount, 0);
 
   return (
-    <SafeAreaView style={styles.screen} edges={["left", "right"]}>
+    <SafeAreaView style={sharedStyles.screen} edges={["left", "right"]}>
       <StatusBarFrame />
-      <ScrollView contentContainerStyle={styles.scrollContent}>
+      <ScrollView contentContainerStyle={sharedStyles.scrollContent}>
         <ScreenHeader title="Mes créances" />
 
-        <View style={styles.summaryRow}>
-          <View style={styles.summaryCard}>
-            <Text style={styles.summaryValue}>{formatAmount(totalDebt)}</Text>
-            <Text style={styles.summaryLabel}>Créances totales</Text>
-          </View>
-          <View style={styles.summaryCard}>
-            <Text style={styles.summaryValue}>{allClientDebts.length}</Text>
-            <Text style={styles.summaryLabel}>Clients concernés</Text>
-          </View>
+        <View style={sharedStyles.summaryRow}>
+          <SummaryCard value={formatAmount(total)} label="Créances totales" />
+          <SummaryCard value={formatAmount(overdueTotal)} label="En souffrance" tone="danger" />
         </View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Clients</Text>
-          <View style={styles.listCard}>
-            {allClientDebts.map((client, index) => {
-              const severity = debtSeverityColors[debtSeverity(client.daysLate)];
-              return (
-                <View
-                  key={client.id}
-                  style={[
-                    styles.listRow,
-                    index < allClientDebts.length - 1 && styles.listRowDivider,
-                  ]}
-                >
-                  <View style={styles.rowAvatar}>
-                    <Text style={styles.rowAvatarLabel}>{getInitials(client.name)}</Text>
-                  </View>
-                  <View style={styles.rowText}>
-                    <Text style={styles.rowTitle}>{client.name}</Text>
-                    <Text style={styles.rowSubtitle}>{client.zone}</Text>
-                  </View>
-                  <View style={styles.rowMeta}>
-                    <Text style={styles.rowAmount}>{formatAmount(client.amount)}</Text>
-                    <View style={[styles.statusChip, { backgroundColor: severity.bg }]}>
-                      <Text style={[styles.statusChipLabel, { color: severity.text }]}>
-                        {client.daysLate} j de retard
-                      </Text>
+        <Section>
+          <SegmentedFilter
+            value={filter}
+            onChange={setFilter}
+            options={[
+              { value: "souffrance", label: "En souffrance", count: overdueDebts.length },
+              { value: "autres", label: "Autres", count: otherDebts.length },
+              { value: "toutes", label: "Toutes", count: myDebts.length },
+            ]}
+          />
+          <Text style={styles.ruleHint}>
+            Une créance est en souffrance à partir de {DEBT_OVERDUE_AFTER_DAYS} jours de retard après l&apos;échéance.
+          </Text>
+          {groups.length === 0 ? (
+            <EmptyState icon="check-circle-outline" label="Aucune créance dans cette catégorie." />
+          ) : (
+            <ListCard>
+              {groups.map((group, index) => {
+                const severity = debtSeverityColors[debtSeverity(group.maxDaysLate)];
+                const amount = group.debts.reduce((sum, debt) => sum + debt.amount, 0);
+                return (
+                  <ListRow key={group.client.id} divider={index < groups.length - 1} onPress={() => setDetail(group)}>
+                    <InitialsAvatar name={group.client.name} />
+                    <RowText
+                      title={group.client.name}
+                      subtitle={`${group.debts.length} créance${group.debts.length > 1 ? "s" : ""} · ${group.client.zone}`}
+                    />
+                    <View style={sharedStyles.rowMeta}>
+                      <Text style={sharedStyles.rowAmount}>{formatAmount(amount)}</Text>
+                      <StatusChip label={`${group.maxDaysLate} j de retard`} color={severity.text} bg={severity.bg} />
                     </View>
-                  </View>
-                </View>
-              );
-            })}
-          </View>
-        </View>
+                  </ListRow>
+                );
+              })}
+            </ListCard>
+          )}
+        </Section>
       </ScrollView>
+
+      <DebtDetailModal group={detail} onClose={() => setDetail(null)} />
     </SafeAreaView>
   );
 }
 
+function DebtDetailModal({ group, onClose }: { group: ClientDebts | null; onClose: () => void }) {
+  const router = useRouter();
+  const { height } = useWindowDimensions();
+
+  return (
+    <Modal visible={group !== null} animationType="slide" transparent onRequestClose={onClose}>
+      <Pressable style={sharedStyles.modalBackdrop} onPress={onClose}>
+        <Pressable style={[sharedStyles.modalSheet, { maxHeight: height * 0.8 }]} onPress={() => {}}>
+          {group ? (
+            <>
+              <View style={sharedStyles.modalHeader}>
+                <View>
+                  <Text style={sharedStyles.modalTitle}>{group.client.name}</Text>
+                  <Text style={sharedStyles.modalSubtitle}>
+                    {group.client.zone} · {group.client.phone}
+                  </Text>
+                </View>
+                <Pressable onPress={onClose} hitSlop={8}>
+                  <MaterialCommunityIcons name="close" size={22} color={colors.textMuted} />
+                </Pressable>
+              </View>
+              <ScrollView style={styles.detailList}>
+                {group.debts.map((debt, index) => {
+                  const late = daysLate(debt);
+                  const overdue = isOverdue(debt);
+                  return (
+                    <View key={debt.id} style={[styles.detailRow, index < group.debts.length - 1 && styles.detailDivider]}>
+                      <View style={styles.detailText}>
+                        <Text style={styles.detailTitle}>{debt.reference}</Text>
+                        <Text style={styles.detailSubtitle}>
+                          Échéance {formatDate(debt.dueDate)} · {late} j de retard
+                        </Text>
+                      </View>
+                      <View style={sharedStyles.rowMeta}>
+                        <Text style={sharedStyles.rowAmount}>{formatAmount(debt.amount)}</Text>
+                        <StatusChip
+                          label={overdue ? "En souffrance" : "Dans les délais"}
+                          color={overdue ? colors.danger : colors.textMuted}
+                          bg={overdue ? colors.dangerSoft : "#F2F4F7"}
+                        />
+                      </View>
+                    </View>
+                  );
+                })}
+              </ScrollView>
+              <Button
+                mode="outlined"
+                style={styles.detailButton}
+                onPress={() => {
+                  onClose();
+                  router.push({ pathname: "/client/[id]", params: { id: group.client.id } });
+                }}
+              >
+                Voir la fiche client
+              </Button>
+            </>
+          ) : null}
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
+}
+
 const styles = StyleSheet.create({
-  screen: {
-    backgroundColor: "#F6F7F9",
-    flex: 1,
+  ruleHint: {
+    color: colors.textMuted,
+    fontSize: 12,
+    marginBottom: 12,
   },
-  scrollContent: {
-    paddingBottom: 24,
+  detailList: {
+    flexGrow: 0,
   },
-  summaryRow: {
-    flexDirection: "row",
-    gap: 12,
-    paddingHorizontal: 20,
-  },
-  summaryCard: {
-    backgroundColor: "#FFFFFF",
-    borderColor: "#E4E7EC",
-    borderRadius: 16,
-    borderWidth: 1,
-    flex: 1,
-    padding: 16,
-  },
-  summaryValue: {
-    color: "#101828",
-    fontSize: 20,
-    fontWeight: "800",
-  },
-  summaryLabel: {
-    color: "#667085",
-    fontSize: 12.5,
-    marginTop: 4,
-  },
-  section: {
-    paddingHorizontal: 20,
-    paddingTop: 20,
-  },
-  sectionTitle: {
-    color: "#101828",
-    fontSize: 16,
-    fontWeight: "800",
-    marginBottom: 10,
-  },
-  listCard: {
-    backgroundColor: "#FFFFFF",
-    borderColor: "#E4E7EC",
-    borderRadius: 16,
-    borderWidth: 1,
-    overflow: "hidden",
-  },
-  listRow: {
+  detailRow: {
     alignItems: "center",
     flexDirection: "row",
     gap: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 13,
+    paddingVertical: 12,
   },
-  listRowDivider: {
-    borderBottomColor: "#EEF0F3",
+  detailDivider: {
+    borderBottomColor: colors.divider,
     borderBottomWidth: 1,
   },
-  rowAvatar: {
-    alignItems: "center",
-    backgroundColor: "#F2F4F7",
-    borderRadius: 999,
-    height: 38,
-    justifyContent: "center",
-    width: 38,
-  },
-  rowAvatarLabel: {
-    color: "#475467",
-    fontSize: 12.5,
-    fontWeight: "700",
-  },
-  rowText: {
+  detailText: {
     flex: 1,
   },
-  rowTitle: {
-    color: "#101828",
+  detailTitle: {
+    color: colors.text,
     fontSize: 13.5,
     fontWeight: "700",
   },
-  rowSubtitle: {
-    color: "#667085",
+  detailSubtitle: {
+    color: colors.textMuted,
     fontSize: 12.5,
-    marginTop: 1,
+    marginTop: 2,
   },
-  rowMeta: {
-    alignItems: "flex-end",
-    gap: 4,
-  },
-  rowAmount: {
-    color: "#101828",
-    fontSize: 13.5,
-    fontWeight: "700",
-  },
-  statusChip: {
-    borderRadius: 999,
-    paddingHorizontal: 9,
-    paddingVertical: 3,
-  },
-  statusChipLabel: {
-    fontSize: 11,
-    fontWeight: "700",
+  detailButton: {
+    borderRadius: 10,
+    marginBottom: 24,
+    marginTop: 12,
   },
 });
