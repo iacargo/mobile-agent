@@ -93,6 +93,15 @@ export default function RootLayout() {
                 }}
               />
               <Drawer.Screen
+                name="suivi-lome"
+                options={{
+                  title: "Suivi Lomé",
+                  drawerIcon: ({ color, size }) => (
+                    <MaterialCommunityIcons name="ferry" color={color as string} size={size} />
+                  ),
+                }}
+              />
+              <Drawer.Screen
                 name="clients"
                 options={{
                   title: "Clients",
