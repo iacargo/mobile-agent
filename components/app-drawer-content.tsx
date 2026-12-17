@@ -3,7 +3,7 @@ import {
   DrawerContentComponentProps,
   DrawerContentScrollView,
   DrawerItemList,
-} from "@react-navigation/drawer";
+} from "expo-router/drawer";
 import { useRouter } from "expo-router";
 import { Avatar, Divider, Icon, Text, useTheme } from "react-native-paper";
 import { useSafeAreaInsets } from "react-native-safe-area-context";

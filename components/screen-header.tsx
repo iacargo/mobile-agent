@@ -1,5 +1,5 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { DrawerActions } from "@react-navigation/native";
+import { DrawerActions } from "expo-router/react-navigation";
 import { useNavigation } from "expo-router";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Text } from "react-native-paper";

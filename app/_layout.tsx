@@ -39,7 +39,7 @@ export default function RootLayout() {
                   drawerIcon: ({ color, size }) => (
                     <MaterialCommunityIcons
                       name="home-variant-outline"
-                      color={color}
+                      color={color as string}
                       size={size}
                     />
                   ),
@@ -50,7 +50,7 @@ export default function RootLayout() {
                 options={{
                   title: "Mes ventes",
                   drawerIcon: ({ color, size }) => (
-                    <MaterialCommunityIcons name="chart-line" color={color} size={size} />
+                    <MaterialCommunityIcons name="chart-line" color={color as string} size={size} />
                   ),
                 }}
               />
@@ -59,7 +59,7 @@ export default function RootLayout() {
                 options={{
                   title: "Mes créances",
                   drawerIcon: ({ color, size }) => (
-                    <MaterialCommunityIcons name="cash-multiple" color={color} size={size} />
+                    <MaterialCommunityIcons name="cash-multiple" color={color as string} size={size} />
                   ),
                 }}
               />
@@ -68,7 +68,7 @@ export default function RootLayout() {
                 options={{
                   title: "Groupage",
                   drawerIcon: ({ color, size }) => (
-                    <MaterialCommunityIcons name="archive-outline" color={color} size={size} />
+                    <MaterialCommunityIcons name="archive-outline" color={color as string} size={size} />
                   ),
                 }}
               />
@@ -77,7 +77,7 @@ export default function RootLayout() {
                 options={{
                   title: "Trouver un colis",
                   drawerIcon: ({ color, size }) => (
-                    <MaterialCommunityIcons name="magnify" color={color} size={size} />
+                    <MaterialCommunityIcons name="magnify" color={color as string} size={size} />
                   ),
                 }}
               />
@@ -88,7 +88,7 @@ export default function RootLayout() {
                   drawerIcon: ({ color, size }) => (
                     <MaterialCommunityIcons
                       name="account-group-outline"
-                      color={color}
+                      color={color as string}
                       size={size}
                     />
                   ),
@@ -99,7 +99,7 @@ export default function RootLayout() {
                 options={{
                   title: "Notifications",
                   drawerIcon: ({ color, size }) => (
-                    <MaterialCommunityIcons name="bell-outline" color={color} size={size} />
+                    <MaterialCommunityIcons name="bell-outline" color={color as string} size={size} />
                   ),
                 }}
               />
