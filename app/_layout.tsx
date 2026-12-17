@@ -114,6 +114,10 @@ export default function RootLayout() {
                 }}
               />
               <Drawer.Screen
+                name="client/[id]"
+                options={{ title: "Fiche client", drawerItemStyle: { display: "none" } }}
+              />
+              <Drawer.Screen
                 name="profile"
                 options={{
                   title: "Profil",

@@ -1,10 +1,13 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useMemo, useState } from "react";
 import { FlatList, Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { Button, Text } from "react-native-paper";
+import { useRouter } from "expo-router";
+import { Button, Searchbar, Text } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBarFrame } from "@/components/status-bar-frame";
 import { ScreenHeader } from "@/components/screen-header";
+import { EmptyState, sharedStyles } from "@/components/ui";
+import { matches } from "@/lib/format";
 import { allClients, Client, myClientIds } from "@/lib/mock-clients-data";
 
 function getInitials(name: string) {
@@ -17,13 +20,18 @@ function getInitials(name: string) {
 }
 
 export default function ClientsScreen() {
+  const router = useRouter();
+  const [query, setQuery] = useState("");
   const [selectedIds, setSelectedIds] = useState<string[]>(myClientIds);
   const [pickerVisible, setPickerVisible] = useState(false);
   const [pendingIds, setPendingIds] = useState<Set<string>>(new Set());
 
   const myClients = useMemo(
-    () => allClients.filter((client) => selectedIds.includes(client.id)),
-    [selectedIds]
+    () =>
+      allClients.filter(
+        (client) => selectedIds.includes(client.id) && matches(query, client.name, client.phone, client.zone)
+      ),
+    [selectedIds, query]
   );
   const availableClients = useMemo(
     () => allClients.filter((client) => !selectedIds.includes(client.id)),
@@ -66,25 +74,41 @@ export default function ClientsScreen() {
           }
         />
 
+        <View style={[styles.section, styles.searchSection]}>
+          <Searchbar
+            placeholder="Nom, téléphone ou zone"
+            value={query}
+            onChangeText={setQuery}
+            style={sharedStyles.searchbar}
+            inputStyle={sharedStyles.searchbarInput}
+          />
+        </View>
+
         <View style={styles.section}>
-          <View style={styles.listCard}>
-            {myClients.map((client, index) => (
-              <View
-                key={client.id}
-                style={[styles.listRow, index < myClients.length - 1 && styles.listRowDivider]}
-              >
-                <View style={styles.rowAvatar}>
-                  <Text style={styles.rowAvatarLabel}>{getInitials(client.name)}</Text>
-                </View>
-                <View style={styles.rowText}>
-                  <Text style={styles.rowTitle}>{client.name}</Text>
-                  <Text style={styles.rowSubtitle}>
-                    {client.zone} · {client.phone}
-                  </Text>
-                </View>
-              </View>
-            ))}
-          </View>
+          {myClients.length === 0 ? (
+            <EmptyState label="Aucun client trouvé." />
+          ) : (
+            <View style={styles.listCard}>
+              {myClients.map((client, index) => (
+                <Pressable
+                  key={client.id}
+                  style={[styles.listRow, index < myClients.length - 1 && styles.listRowDivider]}
+                  onPress={() => router.push({ pathname: "/client/[id]", params: { id: client.id } })}
+                >
+                  <View style={styles.rowAvatar}>
+                    <Text style={styles.rowAvatarLabel}>{getInitials(client.name)}</Text>
+                  </View>
+                  <View style={styles.rowText}>
+                    <Text style={styles.rowTitle}>{client.name}</Text>
+                    <Text style={styles.rowSubtitle}>
+                      {client.zone} · {client.phone}
+                    </Text>
+                  </View>
+                  <MaterialCommunityIcons name="chevron-right" size={20} color="#98A2B3" />
+                </Pressable>
+              ))}
+            </View>
+          )}
         </View>
       </ScrollView>
 
@@ -177,6 +201,9 @@ const styles = StyleSheet.create({
   },
   section: {
     paddingHorizontal: 20,
+  },
+  searchSection: {
+    paddingBottom: 16,
   },
   listCard: {
     backgroundColor: "#FFFFFF",
