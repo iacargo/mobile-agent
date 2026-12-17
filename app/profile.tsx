@@ -56,7 +56,12 @@ export default function ProfileScreen() {
             {roleLabels.map((item, index) => (
               <ListRow key={item.role} divider={index < roleLabels.length - 1}>
                 <RowText title={item.label} subtitle={item.description} />
-                <Switch value={roles.includes(item.role)} onValueChange={() => dispatch(toggleRole(item.role))} />
+                <Switch
+                  value={roles.includes(item.role)}
+                  onValueChange={() => {
+                    dispatch(toggleRole(item.role));
+                  }}
+                />
               </ListRow>
             ))}
           </ListCard>
@@ -67,7 +72,12 @@ export default function ProfileScreen() {
             {permissionLabels.map((item, index) => (
               <ListRow key={item.key} divider={index < permissionLabels.length - 1}>
                 <RowText title={item.label} subtitle={item.description} />
-                <Switch value={permissions[item.key]} onValueChange={() => dispatch(togglePermission(item.key))} />
+                <Switch
+                  value={permissions[item.key]}
+                  onValueChange={() => {
+                    dispatch(togglePermission(item.key));
+                  }}
+                />
               </ListRow>
             ))}
           </ListCard>
