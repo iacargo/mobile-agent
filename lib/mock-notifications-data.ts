@@ -1,4 +1,12 @@
-export type NotificationType = "colis" | "paiement" | "groupage" | "systeme";
+export type NotificationType =
+  | "colis"
+  | "paiement"
+  | "groupage"
+  | "systeme"
+  | "vente"
+  | "panier"
+  | "lome"
+  | "dechargement";
 
 export interface Notification {
   id: string;
@@ -7,9 +15,29 @@ export interface Notification {
   description: string;
   time: string;
   read: boolean;
+  /** Screen opened when the notification is tapped. */
+  href?: "/suivi-lome" | "/groupage" | "/mes-ventes" | "/mes-creances" | "/dechargement";
 }
 
 export const notifications: Notification[] = [
+  {
+    id: "lome-1",
+    type: "lome",
+    title: "Nouvelles arrivées à Lomé",
+    description: "GRP20220010 est arrivé à Lomé aujourd'hui. Consultez le suivi des colis.",
+    time: "Aujourd'hui, 07:00",
+    read: false,
+    href: "/suivi-lome",
+  },
+  {
+    id: "vente-1",
+    type: "vente",
+    title: "Vente validée par la caisse",
+    description: "Boutique Diallo · 125 000 F a été enregistrée à votre nom.",
+    time: "Il y a 25 min",
+    read: false,
+    href: "/mes-ventes",
+  },
   {
     id: "1",
     type: "colis",
@@ -51,6 +79,15 @@ export const notifications: Notification[] = [
     read: true,
   },
   {
+    id: "groupages-hebdo",
+    type: "groupage",
+    title: "Nouveaux groupages publiés",
+    description: "2 groupages chargés la semaine dernière sont maintenant visibles.",
+    time: "Lundi, 08:00",
+    read: true,
+    href: "/groupage",
+  },
+  {
     id: "6",
     type: "paiement",
     title: "Créance à relancer",
@@ -65,4 +102,8 @@ export const notificationTypeIcons: Record<NotificationType, string> = {
   paiement: "cash-multiple",
   groupage: "truck-cargo-container",
   systeme: "cog-outline",
+  vente: "cash-check",
+  panier: "basket-outline",
+  lome: "ferry",
+  dechargement: "dolly",
 };

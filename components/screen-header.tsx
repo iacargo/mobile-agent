@@ -1,6 +1,6 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { DrawerActions } from "expo-router/react-navigation";
-import { useNavigation } from "expo-router";
+import { useNavigation, useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Text } from "react-native-paper";
@@ -10,21 +10,46 @@ import { STATUS_BAR_FRAME_COLOR } from "@/components/status-bar-frame";
  * Green page header that continues the StatusBarFrame band, so the status bar
  * and the header read as one block (same look as the home hero).
  */
-export function ScreenHeader({ title, right }: { title: string; right?: ReactNode }) {
+export function ScreenHeader({
+  title,
+  subtitle,
+  right,
+  back,
+}: {
+  title: string;
+  subtitle?: string;
+  right?: ReactNode;
+  /** Show a back arrow instead of the drawer button (detail screens). */
+  back?: boolean;
+}) {
   const navigation = useNavigation();
+  const router = useRouter();
 
   return (
     <View style={styles.header}>
       <Pressable
         style={styles.menuButton}
-        onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
+        onPress={() =>
+          back
+            ? router.canGoBack()
+              ? router.back()
+              : router.replace("/")
+            : navigation.dispatch(DrawerActions.openDrawer())
+        }
         hitSlop={8}
       >
-        <MaterialCommunityIcons name="menu" size={22} color="#FFFFFF" />
+        <MaterialCommunityIcons name={back ? "arrow-left" : "menu"} size={22} color="#FFFFFF" />
       </Pressable>
-      <Text style={styles.title} numberOfLines={1}>
-        {title}
-      </Text>
+      <View style={styles.titleBlock}>
+        <Text style={styles.title} numberOfLines={1}>
+          {title}
+        </Text>
+        {subtitle ? (
+          <Text style={styles.subtitle} numberOfLines={1}>
+            {subtitle}
+          </Text>
+        ) : null}
+      </View>
       {right ? <View style={styles.right}>{right}</View> : null}
     </View>
   );
@@ -53,9 +78,17 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 44,
   },
+  titleBlock: {
+    flex: 1,
+  },
+  subtitle: {
+    color: "#B7E3DD",
+    fontSize: 12.5,
+    fontWeight: "600",
+    marginTop: 2,
+  },
   title: {
     color: "#FFFFFF",
-    flex: 1,
     fontSize: 22,
     fontWeight: "900",
     letterSpacing: -0.3,
