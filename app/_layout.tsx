@@ -47,6 +47,15 @@ export default function RootLayout() {
                 }}
               />
               <Drawer.Screen
+                name="nouvelle-vente"
+                options={{
+                  title: "Nouvelle vente",
+                  drawerIcon: ({ color, size }) => (
+                    <MaterialCommunityIcons name="basket-plus-outline" color={color as string} size={size} />
+                  ),
+                }}
+              />
+              <Drawer.Screen
                 name="mes-ventes"
                 options={{
                   title: "Mes ventes",
