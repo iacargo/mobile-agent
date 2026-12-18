@@ -4,6 +4,10 @@
  * Business timezone: Africa/Ouagadougou, which is UTC+0 all year (no DST), so a
  * "business day" is simply the UTC calendar date. Change BUSINESS_DAY_OFFSET_MS
  * if the business timezone ever changes.
+ *
+ * TODO(ICMA-42): agents are now assigned to an unloading site. Bamako and
+ * Bobo-Dioulasso are also UTC+0, but Niamey is UTC+1: derive the offset from
+ * the agent's site once sites come from the API.
  */
 const BUSINESS_DAY_OFFSET_MS = 0;
 const DAY_MS = 24 * 60 * 60 * 1000;

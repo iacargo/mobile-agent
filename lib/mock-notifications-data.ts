@@ -5,7 +5,7 @@ export type NotificationType =
   | "systeme"
   | "vente"
   | "panier"
-  | "lome"
+  | "port"
   | "dechargement";
 
 export interface Notification {
@@ -16,18 +16,18 @@ export interface Notification {
   time: string;
   read: boolean;
   /** Screen opened when the notification is tapped. */
-  href?: "/suivi-lome" | "/groupage" | "/mes-ventes" | "/mes-creances" | "/dechargement";
+  href?: "/suivi-conteneurs" | "/groupage" | "/mes-ventes" | "/mes-creances" | "/dechargement";
 }
 
 export const notifications: Notification[] = [
   {
-    id: "lome-1",
-    type: "lome",
-    title: "Nouvelles arrivées à Lomé",
-    description: "GRP20220010 est arrivé à Lomé aujourd'hui. Consultez le suivi des colis.",
+    id: "port-1",
+    type: "port",
+    title: "Nouvelle arrivée au port",
+    description: "GRP20220010 est arrivé au port de Lomé aujourd'hui. Consultez le suivi de conteneurs.",
     time: "Aujourd'hui, 07:00",
     read: false,
-    href: "/suivi-lome",
+    href: "/suivi-conteneurs",
   },
   {
     id: "vente-1",
@@ -104,6 +104,6 @@ export const notificationTypeIcons: Record<NotificationType, string> = {
   systeme: "cog-outline",
   vente: "cash-check",
   panier: "basket-outline",
-  lome: "ferry",
+  port: "ferry",
   dechargement: "dolly",
 };

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { FlatList, Modal, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { Text } from "react-native-paper";
 import { formatDate } from "@/lib/format";
+import { findPort } from "@/lib/mock-sites-data";
 import {
   containerContents,
   ContainerItem,
@@ -81,7 +82,9 @@ export function GroupageRow({ groupage, state }: { groupage: Groupage; state: Gr
                 <Text style={styles.modalSubtitle}>{groupage.containerNumber}</Text>
                 <Text style={styles.modalSubtitle}>
                   {groupageStateLabels[state]}
-                  {groupage.lomeArrivedAt ? ` · Arrivé à Lomé le ${formatDate(groupage.lomeArrivedAt)}` : ""}
+                  {groupage.portArrivedAt
+                    ? ` · Arrivé à ${findPort(groupage.arrivalPortId).name} le ${formatDate(groupage.portArrivedAt)}`
+                    : ""}
                 </Text>
               </View>
               <Pressable onPress={() => setContentVisible(false)}>

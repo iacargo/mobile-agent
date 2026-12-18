@@ -1,12 +1,13 @@
 import { ScrollView, StyleSheet, View } from "react-native";
-import { Avatar, Switch, Text } from "react-native-paper";
+import { Avatar, RadioButton, Switch, Text } from "react-native-paper";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ScreenHeader } from "@/components/screen-header";
 import { StatusBarFrame } from "@/components/status-bar-frame";
 import { Banner, colors, ListCard, ListRow, RowText, Section, sharedStyles } from "@/components/ui";
 import { getInitials } from "@/lib/format";
+import { unloadingSites } from "@/lib/mock-sites-data";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { Permissions, Role, togglePermission, toggleRole } from "@/store/slices/auth-slice";
+import { Permissions, Role, setSite, togglePermission, toggleRole } from "@/store/slices/auth-slice";
 
 const roleLabels: { role: Role; label: string; description: string }[] = [
   { role: "commercial", label: "Commercial", description: "Ventes, créances, clients et colis" },
@@ -21,7 +22,7 @@ const permissionLabels: { key: keyof Permissions; label: string; description: st
 
 export default function ProfileScreen() {
   const dispatch = useAppDispatch();
-  const { name, cid, avatarUrl, roles, permissions } = useAppSelector((state) => state.auth);
+  const { name, cid, avatarUrl, roles, permissions, siteId } = useAppSelector((state) => state.auth);
 
   return (
     <SafeAreaView style={sharedStyles.screen} edges={["left", "right"]}>
@@ -47,8 +48,31 @@ export default function ProfileScreen() {
           <Banner
             icon="flask-outline"
             tone="warning"
-            label="Mode démonstration : les rôles et permissions viendront du serveur une fois l'API connectée."
+            label="Mode démonstration : le site, les rôles et les permissions viendront du serveur une fois l'API connectée."
           />
+        </Section>
+
+        <Section title="Site de déchargement">
+          <ListCard>
+            {unloadingSites.map((site, index) => (
+              <ListRow
+                key={site.id}
+                divider={index < unloadingSites.length - 1}
+                onPress={() => {
+                  dispatch(setSite(site.id));
+                }}
+              >
+                <RowText title={site.name} subtitle={site.country} />
+                <RadioButton
+                  value={site.id}
+                  status={siteId === site.id ? "checked" : "unchecked"}
+                  onPress={() => {
+                    dispatch(setSite(site.id));
+                  }}
+                />
+              </ListRow>
+            ))}
+          </ListCard>
         </Section>
 
         <Section title="Rôles">

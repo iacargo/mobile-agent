@@ -1,4 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { DEFAULT_SITE_ID } from "@/lib/mock-sites-data";
 
 export type Role = "commercial" | "dechargeur";
 
@@ -21,6 +22,8 @@ interface AuthState {
   avatarUrl: string | null;
   roles: Role[];
   permissions: Permissions;
+  /** Unloading site the agent is assigned to: scopes the containers they see (ICMA-42). */
+  siteId: string;
 }
 
 const initialState: AuthState = {
@@ -33,6 +36,7 @@ const initialState: AuthState = {
     editCbm: false,
     reopenUnloading: false,
   },
+  siteId: DEFAULT_SITE_ID,
 };
 
 const authSlice = createSlice({
@@ -51,8 +55,12 @@ const authSlice = createSlice({
     togglePermission: (state, action: PayloadAction<keyof Permissions>) => {
       state.permissions[action.payload] = !state.permissions[action.payload];
     },
+    /** Demo only, until the assignment comes from the auth API. */
+    setSite: (state, action: PayloadAction<string>) => {
+      state.siteId = action.payload;
+    },
   },
 });
 
-export const { logout, toggleRole, togglePermission } = authSlice.actions;
+export const { logout, toggleRole, togglePermission, setSite } = authSlice.actions;
 export default authSlice.reducer;

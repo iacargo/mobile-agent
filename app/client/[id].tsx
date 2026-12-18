@@ -27,7 +27,6 @@ import {
   parcelCategory,
   parcelCategoryLabels,
   parcelStatusColors,
-  parcelStatusLabels,
 } from "@/lib/mock-parcels-data";
 import { useAppSelector } from "@/store/hooks";
 
@@ -112,7 +111,7 @@ export default function ClientSheetScreen() {
                       caption={parcel.exitedAt ? `Sorti le ${formatDate(parcel.exitedAt)}` : undefined}
                     />
                     <StatusChip
-                      label={parcelStatusLabels[parcel.status]}
+                      label={parcel.statusLabel}
                       color={statusColors.text}
                       bg={statusColors.bg}
                     />

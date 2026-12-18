@@ -20,19 +20,35 @@ import {
 } from "@/components/ui";
 import { useParcels } from "@/hooks/use-parcels";
 import { formatDate, formatVolume, matches } from "@/lib/format";
-import { LomeGroupage, lomeGroupages, lomeStateColors, lomeStateLabels } from "@/lib/lome";
+import {
+  TransitGroupage,
+  transitGroupages,
+  transitStateColors,
+  transitStateLabel,
+} from "@/lib/container-tracking";
+import { findSite } from "@/lib/mock-sites-data";
+import { useAppSelector } from "@/store/hooks";
 
 type Filter = "en_attente" | "expedies" | "tous";
 
-export default function SuiviLomeScreen() {
+const ALL_PORTS = "tous";
+
+export default function SuiviConteneursScreen() {
   const router = useRouter();
   const { groupage: focusGroupageId } = useLocalSearchParams<{ groupage?: string }>();
   const parcels = useParcels();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("en_attente");
   const [expandedId, setExpandedId] = useState<string | null>(focusGroupageId ?? null);
+  const [portFilter, setPortFilter] = useState<string>(ALL_PORTS);
+  const siteId = useAppSelector((state) => state.auth.siteId);
+  const site = findSite(siteId);
 
-  const all = lomeGroupages();
+  // Containers heading to the agent's unloading site, from every arrival port (ICMA-42).
+  const siteItems = transitGroupages(siteId);
+  const sitePorts = [...new Map(siteItems.map((item) => [item.port.id, item.port])).values()];
+  const activePort = sitePorts.some((port) => port.id === portFilter) ? portFilter : ALL_PORTS;
+  const all = siteItems.filter((item) => activePort === ALL_PORTS || item.port.id === activePort);
   const waiting = all.filter((item) => item.state !== "expedie");
   const shipped = all.filter((item) => item.state === "expedie");
   const waitingParcelCount = parcels.filter((parcel) =>
@@ -58,10 +74,10 @@ export default function SuiviLomeScreen() {
     <SafeAreaView style={sharedStyles.screen} edges={["left", "right"]}>
       <StatusBarFrame />
       <ScrollView contentContainerStyle={sharedStyles.scrollContent} keyboardShouldPersistTaps="handled">
-        <ScreenHeader title="Suivi Lomé" subtitle="Colis arrivés au port de Lomé" />
+        <ScreenHeader title="Suivi de conteneurs" subtitle={`Port d'arrivée → ${site.name}`} />
 
         <View style={sharedStyles.summaryRow}>
-          <SummaryCard value={String(waitingParcelCount)} label="Colis en attente à Lomé" />
+          <SummaryCard value={String(waitingParcelCount)} label="Colis en attente au port" />
           <SummaryCard
             value={`${longestWait} j`}
             label="Plus longue attente"
@@ -80,12 +96,26 @@ export default function SuiviLomeScreen() {
         </Section>
 
         <Section>
+          {sitePorts.length > 1 ? (
+            <SegmentedFilter
+              value={activePort}
+              onChange={setPortFilter}
+              options={[
+                { value: ALL_PORTS, label: "Tous les ports", count: siteItems.length },
+                ...sitePorts.map((port) => ({
+                  value: port.id,
+                  label: port.name,
+                  count: siteItems.filter((item) => item.port.id === port.id).length,
+                })),
+              ]}
+            />
+          ) : null}
           <SegmentedFilter
             value={filter}
             onChange={setFilter}
             options={[
               { value: "en_attente", label: "En attente de départ", count: waiting.length },
-              { value: "expedies", label: "Expédiés vers Ouaga", count: shipped.length },
+              { value: "expedies", label: `Expédiés vers ${site.name}`, count: shipped.length },
               { value: "tous", label: "Tous", count: all.length },
             ]}
           />
@@ -93,7 +123,7 @@ export default function SuiviLomeScreen() {
             <EmptyState icon="ferry" label="Aucun groupage dans cette catégorie." />
           ) : (
             visible.map(({ item, parcels: groupageParcels }) => (
-              <LomeGroupageCard
+              <TransitGroupageCard
                 key={item.groupage.id}
                 item={item}
                 parcelCount={groupageParcels.length}
@@ -113,12 +143,12 @@ export default function SuiviLomeScreen() {
                     <MaterialCommunityIcons name="chevron-right" size={18} color={colors.textSubtle} />
                   </ListRow>
                 ))}
-              </LomeGroupageCard>
+              </TransitGroupageCard>
             ))
           )}
           <Banner
             icon="map-marker-path"
-            label="Le suivi en temps réel Lomé → Ouagadougou sera ajouté ultérieurement. Les durées sont calculées à partir des dates enregistrées."
+            label={`Le suivi en temps réel port → ${site.name} sera ajouté ultérieurement. Les durées sont calculées à partir des dates enregistrées.`}
           />
         </Section>
       </ScrollView>
@@ -126,20 +156,20 @@ export default function SuiviLomeScreen() {
   );
 }
 
-function LomeGroupageCard({
+function TransitGroupageCard({
   item,
   parcelCount,
   expanded,
   onToggle,
   children,
 }: {
-  item: LomeGroupage;
+  item: TransitGroupage;
   parcelCount: number;
   expanded: boolean;
   onToggle: () => void;
   children: ReactNode;
 }) {
-  const stateColors = lomeStateColors[item.state];
+  const stateColors = transitStateColors[item.state];
   return (
     <View style={styles.card}>
       <Pressable style={styles.cardHeader} onPress={onToggle}>
@@ -149,17 +179,17 @@ function LomeGroupageCard({
         <View style={styles.cardText}>
           <Text style={styles.cardTitle}>{item.groupage.code}</Text>
           <Text style={styles.cardSubtitle}>
-            Arrivé le {formatDate(item.arrivedAt)}
+            {item.port.name} · arrivé le {formatDate(item.arrivedAt)}
             {item.departedAt ? ` · parti le ${formatDate(item.departedAt)}` : ""}
           </Text>
           <View style={styles.cardChips}>
-            <StatusChip label={lomeStateLabels[item.state]} color={stateColors.text} bg={stateColors.bg} />
+            <StatusChip label={transitStateLabel(item.state, item.site)} color={stateColors.text} bg={stateColors.bg} />
             <Text style={styles.cardCount}>{parcelCount} colis</Text>
           </View>
         </View>
         <View style={styles.days}>
           <Text style={styles.daysValue}>{item.days}</Text>
-          <Text style={styles.daysLabel}>{item.state === "expedie" ? "j à Lomé" : "j d'attente"}</Text>
+          <Text style={styles.daysLabel}>{item.state === "expedie" ? "j au port" : "j d'attente"}</Text>
         </View>
         <MaterialCommunityIcons name={expanded ? "chevron-up" : "chevron-down"} size={20} color={colors.textSubtle} />
       </Pressable>

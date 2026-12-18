@@ -19,7 +19,7 @@ import {
 } from "@/components/ui";
 import { useParcels } from "@/hooks/use-parcels";
 import { formatDate, formatVolume, matches } from "@/lib/format";
-import { parcelStatusColors, parcelStatusLabels } from "@/lib/mock-parcels-data";
+import { parcelStatusColors } from "@/lib/mock-parcels-data";
 
 const MAX_RESULTS = 50;
 
@@ -76,7 +76,7 @@ export default function TrouverColisScreen() {
                       }
                     />
                     <StatusChip
-                      label={parcelStatusLabels[parcel.status]}
+                      label={parcel.statusLabel}
                       color={statusColors.text}
                       bg={statusColors.bg}
                     />

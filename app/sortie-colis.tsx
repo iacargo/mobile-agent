@@ -18,7 +18,7 @@ import {
 } from "@/components/ui";
 import { ParcelView, useParcels } from "@/hooks/use-parcels";
 import { formatAmount, formatDateTime, formatVolume, normalize } from "@/lib/format";
-import { parcelStatusColors, parcelStatusLabels } from "@/lib/mock-parcels-data";
+import { parcelStatusColors } from "@/lib/mock-parcels-data";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { recordExit } from "@/store/slices/parcels-slice";
 
@@ -122,7 +122,7 @@ export default function SortieColisScreen() {
                   <Text style={styles.detailDesignation}>{scanned.designation}</Text>
                 </View>
                 <StatusChip
-                  label={parcelStatusLabels[scanned.status]}
+                  label={scanned.statusLabel}
                   color={parcelStatusColors[scanned.status].text}
                   bg={parcelStatusColors[scanned.status].bg}
                 />

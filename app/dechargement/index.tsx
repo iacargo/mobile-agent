@@ -18,7 +18,7 @@ import { sessionStarted, UnloadingSession } from "@/store/slices/unloading-slice
 export default function DechargementScreen() {
   const router = useRouter();
   const dispatch = useAppDispatch();
-  const { name, roles } = useAppSelector((state) => state.auth);
+  const { name, roles, siteId } = useAppSelector((state) => state.auth);
   const { online, sessions } = useAppSelector((state) => state.unloading);
   const [activatingId, setActivatingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -33,7 +33,7 @@ export default function DechargementScreen() {
     );
   }
 
-  const containers = eligibleContainers(sessions);
+  const containers = eligibleContainers(sessions, siteId);
 
   const open = (groupage: Groupage) =>
     router.push({ pathname: "/dechargement/[id]", params: { id: groupage.id } });

@@ -14,7 +14,8 @@ import Animated, {
 } from "react-native-reanimated";
 import { StatusBarFrame } from "@/components/status-bar-frame";
 import { formatDate } from "@/lib/format";
-import { lomeGroupages, lomeStateColors, lomeStateLabels } from "@/lib/lome";
+import { transitGroupages, transitStateColors, transitStateLabel } from "@/lib/container-tracking";
+import { findSite } from "@/lib/mock-sites-data";
 import { debtSeverity, debtSeverityColors, statusColors } from "@/constants/status-colors";
 import {
   clientsToFollowUp,
@@ -125,9 +126,10 @@ function ScalePressable({
 export default function DashboardScreen() {
   const navigation = useNavigation();
   const router = useRouter();
-  const { name } = useAppSelector((state) => state.auth);
-  // Groupages at Lomé waiting for, or being prepared for, dispatch to Ouagadougou (ICMA-34).
-  const lomeWaiting = lomeGroupages().filter((item) => item.state !== "expedie");
+  const { name, siteId } = useAppSelector((state) => state.auth);
+  const site = findSite(siteId);
+  // Groupages of the agent's site waiting at their port, or being prepared for dispatch (ICMA-34, ICMA-42).
+  const portWaiting = transitGroupages(siteId).filter((item) => item.state !== "expedie");
 
   return (
     <View style={styles.screen}>
@@ -213,26 +215,26 @@ export default function DashboardScreen() {
 
         <Animated.View entering={FadeInUp.delay(820).duration(500)} style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>À Lomé · vers Ouagadougou</Text>
-            <Pressable style={styles.seeAll} onPress={() => router.push("/suivi-lome")} hitSlop={8}>
+            <Text style={styles.sectionTitle}>Au port · vers {site.name}</Text>
+            <Pressable style={styles.seeAll} onPress={() => router.push("/suivi-conteneurs")} hitSlop={8}>
               <Text style={styles.seeAllLabel}>Voir tout</Text>
               <MaterialCommunityIcons name="chevron-right" size={14} color="#0F6B64" />
             </Pressable>
           </View>
           <View style={styles.listCard}>
-            {lomeWaiting.length === 0 ? (
+            {portWaiting.length === 0 ? (
               <View style={styles.listRow}>
-                <Text style={styles.rowSubtitle}>Aucun groupage en attente à Lomé.</Text>
+                <Text style={styles.rowSubtitle}>Aucun groupage en attente au port.</Text>
               </View>
             ) : (
-              lomeWaiting.map((item, index) => {
-                const colors = lomeStateColors[item.state];
+              portWaiting.map((item, index) => {
+                const colors = transitStateColors[item.state];
                 return (
                   <Pressable
                     key={item.groupage.id}
-                    style={[styles.listRow, index < lomeWaiting.length - 1 && styles.listRowDivider]}
+                    style={[styles.listRow, index < portWaiting.length - 1 && styles.listRowDivider]}
                     onPress={() =>
-                      router.push({ pathname: "/suivi-lome", params: { groupage: item.groupage.id } })
+                      router.push({ pathname: "/suivi-conteneurs", params: { groupage: item.groupage.id } })
                     }
                   >
                     <View style={styles.rowIcon}>
@@ -241,13 +243,13 @@ export default function DashboardScreen() {
                     <View style={styles.rowText}>
                       <Text style={styles.rowTitle}>{item.groupage.code}</Text>
                       <Text style={styles.rowSubtitle}>
-                        Arrivé le {formatDate(item.arrivedAt)} · {item.days} j d&apos;attente
+                        {item.port.name} · arrivé le {formatDate(item.arrivedAt)} · {item.days} j d&apos;attente
                       </Text>
                     </View>
                     <View style={styles.rowMeta}>
                       <View style={[styles.statusChip, { backgroundColor: colors.bg }]}>
                         <Text style={[styles.statusChipLabel, { color: colors.text }]}>
-                          {lomeStateLabels[item.state]}
+                          {transitStateLabel(item.state, item.site)}
                         </Text>
                       </View>
                     </View>

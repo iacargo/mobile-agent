@@ -1,5 +1,5 @@
 import { businessDayKey } from "@/lib/format";
-import { groupageState, publishedGroupages } from "@/lib/mock-groupage-data";
+import { groupagesForSite, groupageState } from "@/lib/mock-groupage-data";
 import { parcels } from "@/lib/mock-parcels-data";
 import {
   FinalLineState,
@@ -8,9 +8,12 @@ import {
   UnloadingSession,
 } from "@/store/slices/unloading-slice";
 
-/** Arrived containers that are not unloaded yet, plus those with a session in this app. */
-export function eligibleContainers(sessions: Record<string, UnloadingSession>) {
-  return publishedGroupages.filter(
+/**
+ * Containers of the agent's unloading site that arrived and are not unloaded
+ * yet, plus those with a session in this app (ICMA-42).
+ */
+export function eligibleContainers(sessions: Record<string, UnloadingSession>, siteId: string) {
+  return groupagesForSite(siteId).filter(
     (groupage) => sessions[groupage.id] !== undefined || groupageState(groupage) === "non_decharge"
   );
 }

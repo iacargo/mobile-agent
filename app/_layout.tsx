@@ -110,9 +110,9 @@ function AppNavigator() {
         }}
       />
       <Drawer.Screen
-        name="suivi-lome"
+        name="suivi-conteneurs"
         options={{
-          title: "Suivi Lomé",
+          title: "Suivi de conteneurs",
           drawerIcon: ({ color, size }) => (
             <MaterialCommunityIcons name="ferry" color={color as string} size={size} />
           ),

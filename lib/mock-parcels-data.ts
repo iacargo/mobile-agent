@@ -1,6 +1,7 @@
 import { allClients } from "@/lib/mock-clients-data";
 import { daysAgo } from "@/lib/format";
 import { containerContents, Groupage, groupageState, publishedGroupages } from "@/lib/mock-groupage-data";
+import { findPort, findSite } from "@/lib/mock-sites-data";
 
 /** Mock tariff: price per m³, as the cash desk would compute it. To be replaced by the cash desk API. */
 export const TARIF_PAR_M3 = 250_000;
@@ -23,21 +24,30 @@ export interface Parcel {
  * Logistic status of a parcel. Unloading (decharge) and physical exit (sorti)
  * are distinct steps: an unloaded parcel is still in the warehouse.
  */
-export type ParcelStatus = "mer" | "lome" | "route_ouaga" | "arrive" | "decharge" | "sorti";
+export type ParcelStatus = "mer" | "port" | "en_route" | "arrive" | "decharge" | "sorti";
 
-export const parcelStatusLabels: Record<ParcelStatus, string> = {
-  mer: "En mer",
-  lome: "À Lomé",
-  route_ouaga: "En route vers Ouaga",
-  arrive: "Arrivé · non déchargé",
-  decharge: "Déchargé · non sorti",
-  sorti: "Sorti",
-};
+/** Status label; the port and site come from the parcel's groupage (ICMA-42). */
+export function parcelStatusLabel(status: ParcelStatus, groupage: Groupage | undefined): string {
+  switch (status) {
+    case "mer":
+      return "En mer";
+    case "port":
+      return `Au port de ${findPort(groupage?.arrivalPortId).name}`;
+    case "en_route":
+      return `En route vers ${findSite(groupage?.destinationSiteId).name}`;
+    case "arrive":
+      return "Arrivé · non déchargé";
+    case "decharge":
+      return "Déchargé · non sorti";
+    case "sorti":
+      return "Sorti";
+  }
+}
 
 export const parcelStatusColors: Record<ParcelStatus, { text: string; bg: string }> = {
   mer: { text: "#175CD3", bg: "#EFF8FF" },
-  lome: { text: "#6941C6", bg: "#F4F3FF" },
-  route_ouaga: { text: "#B54708", bg: "#FFF6E5" },
+  port: { text: "#6941C6", bg: "#F4F3FF" },
+  en_route: { text: "#B54708", bg: "#FFF6E5" },
   arrive: { text: "#475467", bg: "#F2F4F7" },
   decharge: { text: "#0F6B64", bg: "#E6F4F2" },
   sorti: { text: "#067647", bg: "#ECFDF3" },
@@ -102,7 +112,7 @@ export function parcelStatus(
   const state = groupageState(groupage, closedUnloadingIds);
   if (state === "decharge") return "decharge";
   if (state === "non_decharge") return "arrive";
-  if (groupage.lomeDepartedAt) return "route_ouaga";
-  if (groupage.lomeArrivedAt) return "lome";
+  if (groupage.portDepartedAt) return "en_route";
+  if (groupage.portArrivedAt) return "port";
   return "mer";
 }

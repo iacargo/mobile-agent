@@ -6,9 +6,9 @@ import { GroupageRow } from "@/components/groupage-row";
 import { ScreenHeader } from "@/components/screen-header";
 import { StatusBarFrame } from "@/components/status-bar-frame";
 import { colors, EmptyState, ListCard, Section, SegmentedFilter, sharedStyles } from "@/components/ui";
-import { useClosedUnloadingIds } from "@/hooks/use-parcels";
+import { useClosedUnloadingIds, useSiteGroupages } from "@/hooks/use-parcels";
 import { matches } from "@/lib/format";
-import { GroupageState, groupageState, groupageStateLabels, publishedGroupages } from "@/lib/mock-groupage-data";
+import { GroupageState, groupageState, groupageStateLabels } from "@/lib/mock-groupage-data";
 
 type Filter = GroupageState | "tous";
 
@@ -16,17 +16,19 @@ const states: GroupageState[] = ["acheminement", "non_decharge", "decharge"];
 
 export default function GroupageScreen() {
   const closedUnloadingIds = useClosedUnloadingIds();
+  const siteGroupages = useSiteGroupages();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("tous");
 
-  // Unpublished groupages (loaded this week) are never exposed on mobile (ICMA-18).
+  // Unpublished groupages (loaded this week) are never exposed on mobile (ICMA-18),
+  // and the agent only sees those of their unloading site (ICMA-42).
   const withState = useMemo(
     () =>
-      publishedGroupages.map((groupage) => ({
+      siteGroupages.map((groupage) => ({
         groupage,
         state: groupageState(groupage, closedUnloadingIds),
       })),
-    [closedUnloadingIds]
+    [siteGroupages, closedUnloadingIds]
   );
 
   const counts = useMemo(() => {

@@ -21,7 +21,7 @@ import {
 import { ParcelView, useParcels } from "@/hooks/use-parcels";
 import { formatAmount, formatVolume, matches, newId } from "@/lib/format";
 import { allClients, Client } from "@/lib/mock-clients-data";
-import { parcelStatusColors, parcelStatusLabels } from "@/lib/mock-parcels-data";
+import { parcelStatusColors } from "@/lib/mock-parcels-data";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { Basket, basketTransmitted } from "@/store/slices/baskets-slice";
 import { pushNotification } from "@/store/slices/notifications-slice";
@@ -305,7 +305,7 @@ function ParcelSelectRow({
       />
       <View style={sharedStyles.rowMeta}>
         <Text style={sharedStyles.rowAmount}>{formatAmount(parcel.price)}</Text>
-        <StatusChip label={parcelStatusLabels[parcel.status]} color={statusColors.text} bg={statusColors.bg} />
+        <StatusChip label={parcel.statusLabel} color={statusColors.text} bg={statusColors.bg} />
       </View>
     </ListRow>
   );
